@@ -101,6 +101,9 @@ textarea{width:100%;min-height:340px;resize:vertical;line-height:1.65}
 .prev .refs{border-top:1px solid var(--line);margin-top:18px;padding-top:10px;font-size:.92rem}
 .prev .refs p{margin:0 0 8px;padding-left:28px;text-indent:-28px}
 .prev .fn{font-size:.85rem;color:var(--txt2)}
+.libtools input{flex:1;min-width:200px}.notebox{width:100%;min-height:64px;margin-top:6px;font-size:.9rem}.note-d{margin:6px 0 0;padding:0}.note-d>summary{font-size:.86rem}
+.wc{font-size:.84rem;color:var(--mut);margin-left:auto;white-space:nowrap}
+.chk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 12px}.chk h3{margin:0 0 6px}.chk ul{margin:4px 0 8px;padding-left:20px}.chk .ok{color:var(--ok)}
 .eq{display:flex;align-items:center;margin:.6em 0}.eqc{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;padding:.45em 0}.eqc .katex-display{margin:0}.eqn{min-width:3em;text-align:right}
 .empty{color:var(--mut);text-align:center;padding:26px 10px}
 .empty .row{justify-content:center;margin-top:10px}
@@ -181,10 +184,13 @@ footer a{color:var(--mut)}
         <option value="ieee">IEEE</option>
       </select>
     </label>
+    <button class="b g" id="chkBtn" type="button" title="Metindeki atıfları ve kütüphaneni karşılaştırır">✔ Kaynakları kontrol et</button>
+    <span class="wc" id="wc" aria-live="polite"></span>
     <button class="b g" id="copyDoc" title="Biçimli metni Word'e yapıştırmak için kopyalar">📋 Kopyala</button>
     <button class="b g" id="pdfBtn2" title="Sayfa düzeni Ayarlar'daki şablona göre">📄 PDF</button>
     <select aria-label="İndir" id="dlSel" title="Metni ya da tüm projeyi indir"><option value="">⬇ İndir…</option><option value="txt">Ham metin (.txt)</option><option value="docx">Word (.docx)</option><option value="html">Biçimli metin (.html; Word / LibreOffice'te açılır)</option><option value="all">Tüm proje yedeği (.json)</option></select>
   </div>
+  <div class="chk" id="chkBox" hidden></div>
   <input type="checkbox" id="suggAI" checked hidden>
 
   <div class="card" id="suggCard" style="display:none">
@@ -255,6 +261,11 @@ footer a{color:var(--mut)}
       </span>
     </div>
     <div class="chips" id="colBar" style="margin-top:10px"></div>
+    <div class="row libtools" id="libTools" style="margin-top:6px;display:none">
+      <input type="text" id="libQ" placeholder="Kaynaklarımda ara (başlık, yazar, dergi, not…)" aria-label="Kaynaklarımda ara">
+      <select id="libSort" aria-label="Sıralama"><option value="added">Eklenme sırası</option><option value="year">Yıla göre (yeni → eski)</option><option value="author">Yazara göre (A → Z)</option><option value="title">Başlığa göre (A → Z)</option></select>
+      <span class="meta" id="libCount" aria-live="polite"></span>
+    </div>
     <div id="libList" style="margin-top:6px"></div>
     <div class="row" style="margin-top:8px">
       <input aria-label="DOI ile kaynak ekle" type="text" id="doi" placeholder="DOI ile ekle (örn. 10.1038/nature14539)" style="max-width:360px">
@@ -425,6 +436,7 @@ function cleanWork(w){
   if(Array.isArray(w.editors))o.editors=strList(w.editors,100);
   if(w.raw!=null){o.raw=sstr(w.raw,4000);o.structured=!!w.structured;}
   if(w.rawTex!=null)o.rawTex=sstr(w.rawTex,4000);
+  if(w.note!=null&&w.note!=='')o.note=sstr(w.note,4000);
   o.cols=strList(w.cols,100,80).filter(x=>SAFE_ID.test(x));
   if(Array.isArray(w.colNames))o.colNames=strList(w.colNames,100,60);
   return o;
@@ -953,16 +965,28 @@ function colBarHtml(){
     if(isCustom())h+='<button class="chip" onclick="colRename()">✎ Adını değiştir</button><button class="chip" onclick="colDel()">🗑 Sil</button>';}
   return h;
 }
+const sfold=t=>String(t||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
 function libView(){
-  $('#colBar').innerHTML=colBarHtml();const view=lib.filter(inView);
+  $('#colBar').innerHTML=colBarHtml();
+  const q=sfold($('#libQ').value.trim()),sort=$('#libSort').value;
+  let view=lib.filter(inView);const total=view.length;
+  if(q){const ts=q.split(/\s+/).filter(Boolean);view=view.filter(w=>{const h=sfold([w.title,w.authors.join(' '),w.journal,w.year,w.note||'',w.key||''].join(' '));return ts.every(t=>h.includes(t));});}
+  const fam=w=>sfold(split(w.authors[0]||'~').fam);
+  if(sort==='year')view=view.slice().sort((a,b)=>(+b.year||0)-(+a.year||0));
+  else if(sort==='author')view=view.slice().sort((a,b)=>fam(a).localeCompare(fam(b),'tr'));
+  else if(sort==='title')view=view.slice().sort((a,b)=>sfold(a.title).localeCompare(sfold(b.title),'tr'));
+  $('#libTools').style.display=lib.length>=4||q?'':'none';
+  $('#libCount').textContent=q?`${view.length} / ${total} kaynak`:'';
   const nr=lib.filter(w=>w.raw&&!w.structured).length;const sb=$('#structBtn');sb.style.display=nr?'':'none';sb.textContent=`Yapay zekayla ayrıştır (${nr})`;
   $('#libList').innerHTML=view.length?view.map(w=>`<div class="card"><h3>${esc(w.title)}</h3>
    <div class="meta">${esc(w.authors.slice(0,4).join(', ').replace(/[{}]/g,''))}${w.authors.length>4?' vd.':''} · ${esc(w.year)} · <i>${esc(w.journal)}</i> · <code>${esc(w.key||'')}</code></div>
    ${cols.length?`<div class="cardchips"><span class="meta">Koleksiyonlar:</span>${cols.map(c=>`<button class="chip ${(w.cols||[]).includes(c.id)?'on':''}" onclick="togCol('${w.id}','${c.id}')">${esc(c.name)}</button>`).join('')}</div>`:''}
+   <details class="more note-d"${w.note?' open':''}><summary>${w.note?'📝 Notum':'📝 Not ekle'}</summary><textarea class="notebox" aria-label="Bu kaynak için notun" placeholder="Bu kaynaktan ne almak istiyorsun? (yalnızca bu tarayıcıda kalır, kaynakçaya girmez)" oninput="setNote('${w.id}',this.value)">${esc(w.note||'')}</textarea></details>
    <div class="row" style="margin-top:6px"><button class="b g s" onclick="copyCite('${w.id}')">\\cite kopyala</button>${w.oa&&w.oaUrl?`<a href="${esc(w.oaUrl)}" target="_blank" rel="noopener">PDF / metin</a>`:(w.url?`<a href="${esc(w.url)}" target="_blank" rel="noopener">Yayıncı sayfası</a>`:'')}
-   <span class="sp"></span><button class="b g s" onclick="rm('${w.id}')">Kaldır</button></div></div>`).join(''):(lib.length?'<div class="empty">Bu koleksiyonda henüz kaynak yok.<br>Yukarıdan makale arayıp eklersen bu koleksiyona girer; ya da başka bir kaynağın kartında bu koleksiyonun etiketine tıkla.</div>':'<div class="empty">Henüz kaynağın yok.<br>Yukarıdan bir konu arayıp makale ekle, bir DOI yapıştır ya da Zotero / Mendeley dosyanı aktar.<div class="row"><button class="b g s" onclick="loadSample()">📘 Örnek projeyi yükle</button></div></div>');
+   <span class="sp"></span><button class="b g s" onclick="rm('${w.id}')">Kaldır</button></div></div>`).join(''):(q&&total?'<div class="empty">Aramanla eşleşen kaynak yok.<br>Başka bir kelime dene ya da aramayı temizle.</div>':lib.length?'<div class="empty">Bu koleksiyonda henüz kaynak yok.<br>Yukarıdan makale arayıp eklersen bu koleksiyona girer; ya da başka bir kaynağın kartında bu koleksiyonun etiketine tıkla.</div>':'<div class="empty">Henüz kaynağın yok.<br>Yukarıdan bir konu arayıp makale ekle, bir DOI yapıştır ya da Zotero / Mendeley dosyanı aktar.<div class="row"><button class="b g s" onclick="loadSample()">📘 Örnek projeyi yükle</button></div></div>');
 }
 window.copyCite=async id=>{const w=lib.find(x=>x.id===id);if(!w)return;ensureKeys();try{await navigator.clipboard.writeText('\\cite{'+w.key+'}');}catch{prompt('Kopyala:','\\cite{'+w.key+'}');}};
+window.setNote=(id,v)=>{const w=lib.find(x=>x.id===id);if(!w)return;if(v.trim())w.note=v.slice(0,4000);else delete w.note;clearTimeout(setNote.t);setNote.t=setTimeout(save,400);};
 window.rm=id=>{lib=lib.filter(x=>x.id!==id);save();render();};
 
 /* ---------- writing ---------- */
@@ -995,6 +1019,26 @@ function build(text,opt){
   return{html,order};
 }
 let notes=[];
+/* kelime sayısı: formüller ve {{atıf}} işaretleri sayılmaz */
+function wcUpdate(){const t=($('#doc').value||'').replace(/\$\$[^]*?\$\$|\$[^$\n]*\$|\{\{[^}]*\}\}/g,' ');
+  const n=(t.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu)||[]).length;$('#wc').textContent=n?`${n.toLocaleString('tr')} kelime · ~${Math.max(1,Math.round(n/200))} dk okuma`:'';}
+/* atıf kontrolü: metinde olup kütüphanede olmayanlar, kütüphanede olup atıf yapılmayanlar */
+function checkRefs(){
+  const text=$('#doc').value||'';const used=new Set();const miss=new Set();
+  text.replace(/\{\{([\w.:+\/-]+)\}\}/g,(m,tok)=>{const w=lib.find(x=>x.id===tok||x.key===tok);if(w)used.add(w.id);else miss.add(tok);return m;});
+  const unused=lib.filter(w=>!used.has(w.id));
+  const nm=lib.filter(w=>!w.year||!w.authors.length||(!w.raw&&!w.journal&&!w.publisher&&(w.ctype||'article')==='article'));
+  const li=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+  const lbl=w=>esc((split(w.authors[0]||'?').fam)+' ('+(w.year||'t.y.')+') '+w.title.slice(0,70));
+  let h='<h3>Kaynak kontrolü</h3>';
+  if(!text.trim())h+='<p class="meta">Önce metnine atıf ekle, sonra kontrol et.</p>';
+  else{
+    h+=miss.size?`<p><b>⚠ Kütüphanede olmayan atıf (${miss.size}):</b></p>`+li([...miss].map(t=>'<code>'+esc(t)+'</code>')):'<p class="ok">✓ Metindeki her atıf kütüphanende var.</p>';
+    h+=unused.length?`<p><b>Atıf yapılmayan kaynak (${unused.length}):</b> kaynakçada görünmez.</p>`+li(unused.slice(0,12).map(lbl))+(unused.length>12?`<p class="meta">… ve ${unused.length-12} kaynak daha</p>`:''):'<p class="ok">✓ Kütüphanendeki her kaynağa atıf yapılmış.</p>';
+    if(nm.length)h+=`<p><b>Eksik künyeli kaynak (${nm.length}):</b> yazar, yıl ya da dergi eksik; kaynakça yanlış çıkabilir.</p>`+li(nm.slice(0,8).map(lbl));
+  }
+  const b=$('#chkBox');b.innerHTML=h+'<button class="b g s" id="chkClose" type="button">Kapat</button>';b.hidden=false;$('#chkClose').onclick=()=>{b.hidden=true;};b.scrollIntoView({block:'nearest'});
+}
 function renderPrev(text){
   notes=[];
   const S0=S[style];const {html,order}=build(text);
@@ -1020,7 +1064,7 @@ function docInsert(a,z,text){
   let ok=false;try{ok=document.execCommand('insertText',false,text);}catch{}
   if(!ok){t.value=t.value.slice(0,a)+text+t.value.slice(z);t.selectionStart=t.selectionEnd=a+text.length;t.oninput({target:t});}   /* yedek yol: geri alma yığını sıfırlanır */
 }
-$('#doc').oninput=e=>{LS.setItem('doc',e.target.value);$('#prev').innerHTML=renderPrev(e.target.value)||'<span class="meta">Önizleme burada görünür.</span>';};
+$('#doc').oninput=e=>{LS.setItem('doc',e.target.value);wcUpdate();$('#prev').innerHTML=renderPrev(e.target.value)||'<span class="meta">Önizleme burada görünür.</span>';};
 $('#ins').onclick=()=>{
   if(innerWidth<=860)setPane('write');
   const w=lib.find(x=>x.id===$('#pick').value);
@@ -1064,7 +1108,7 @@ function render(){
   cp.innerHTML='<option value="all">Tüm kaynaklar</option>'+cols.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')+(cols.length&&unc?'<option value="none">Koleksiyonsuz</option>':'');cp.value=activeCol;
   $('#pick').innerHTML=pl.length?pl.map(w=>`<option value="${w.id}">${esc((split(w.authors[0]||'?').fam)+' ('+w.year+') '+w.title.slice(0,70))}</option>`).join(''):'<option value="">'+(lib.length?'(Bu koleksiyonda kaynak yok)':'(Henüz kaynak yok)')+'</option>';
   $('#useAbs').innerHTML='<option value="">(PDF yoksa) bir kaynağın özetini seç</option>'+lib.map(w=>`<option value="${w.id}">${esc(w.title.slice(0,60))}</option>`).join('');
-  const d=$('#doc');d.value=d.value||LS.getItem('doc')||'';
+  const d=$('#doc');d.value=d.value||LS.getItem('doc')||'';wcUpdate();
   $('#prev').innerHTML=renderPrev(d.value)||'<span class="meta">Önizleme burada görünür.</span>';
   if(window._res)refreshResults();
 }
@@ -1462,6 +1506,8 @@ const GREEK={'Küçük harfler':[['α','alpha','alfa'],['β','beta','beta'],['γ
 document.querySelectorAll('.chip[data-q]').forEach(b=>b.onclick=()=>{$('#q').value=b.dataset.q;search(true);});
 $('#pdfBtn2').onclick=()=>pdfOut();
 if(LS.getItem('guide')==='1'||(LS.getItem('doc')||'').trim())$('#guide').style.display='none';
+$('#chkBtn').onclick=checkRefs;
+$('#libQ').oninput=libView;$('#libSort').onchange=libView;
 $('#guideOk').onclick=()=>{LS.setItem('guide','1');$('#guide').style.display='none';$('#doc').focus();};
 $('#themeBtn').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;LS.setItem('theme',n);document.querySelector('meta[name=theme-color]').content=n==='dark'?'#1a1e28':'#2f5fd0';};
 $('#showHero').onclick=e=>{e.preventDefault();LS.setItem('guide','0');$('#guide').style.display='';goto('write');window.scrollTo(0,0);};

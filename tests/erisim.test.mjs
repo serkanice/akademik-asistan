@@ -48,5 +48,13 @@ kontrol('Geri/ileri düğmeleri kısayolu ipucu olarak taşır', /id="undoBtn"[^
 const gov = h.slice(h.indexOf('<script>'));
 kontrol('Metne ekleme yalnızca docInsert üzerinden (yerel geri alma korunur)', !/t\.value=t\.value\.slice\(0,(s|a|pos)\)\+(tok|x)/.test(gov.replace(/function docInsert[\s\S]*?\n\}\n/, '')));
 
+
+// Kütüphane arama/sıralama, kaynak notu, kelime sayacı, kaynak kontrolü, koyu tema
+kontrol('Kütüphanede arama kutusu ve sıralama seçici etiketli', /id="libQ"[^>]*aria-label="[^"]+"/.test(h) && /id="libSort"[^>]*aria-label="[^"]+"/.test(h));
+kontrol('Kaynak notu alanı etiketli ve kaynakçaya girmez (uyarı metni)', /class="notebox"[^>]*aria-label=/.test(h) && /kaynakçaya girmez/.test(h));
+kontrol('Kelime sayacı ve kaynak kontrol düğmesi var', /id="wc"[^>]*aria-live/.test(h) && /id="chkBtn"/.test(h) && /id="chkBox"/.test(h));
+kontrol('Koyu tema: değişkenler, düğme ve erken tema betiği var', /:root\[data-theme=dark\]/.test(h) && /id="themeBtn"[^>]*aria-label=/.test(h) && /dataset\.theme=t/.test(h));
+kontrol('Not alanı BibTeX/RIS çıktısına yazılmaz', !/note\s*=\s*\{?\$\{[^}]*w\.note/.test(h) && !/'N1  - '/.test(h));
+
 console.log(hata ? `\n${hata} sınama BAŞARISIZ` : '\nTüm erişilebilirlik sınamaları geçti');
 process.exit(hata ? 1 : 0);
