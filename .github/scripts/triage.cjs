@@ -4,7 +4,7 @@
 
 const MARK = '<!-- ak-triage -->';
 const AI_MARK = '<!-- ak-ai -->';
-const LABELS = { bug: 'hata', idea: 'öneri', tpl: 'şablon', style: 'stil', needs: 'bilgi-bekleniyor', ai: 'yapay-zeka-özeti', digest: 'haftalık-özet' };
+const LABELS = { approved: 'onaylandı', rejected: 'reddedildi', bug: 'hata', idea: 'öneri', tpl: 'şablon', style: 'stil', needs: 'bilgi-bekleniyor', ai: 'yapay-zeka-özeti', digest: 'haftalık-özet' };
 const SEVERITY = { yüksek: 'öncelik-yüksek', orta: 'öncelik-orta', düşük: 'öncelik-düşük' };
 const KINDS = { hata: 'bug', öneri: 'idea', şablon: 'tpl', stil: 'style' };
 
@@ -63,12 +63,13 @@ function duplicates(issue, others, th = 0.55) {
 
 const esc = t => String(t || '').replace(/[<>`\\[\]]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
 
-function triageComment({ kind, missing, secret, dups }) {
+function triageComment({ kind, missing, secret, dups, owner }) {
   const L = [MARK, 'Teşekkürler, geri bildirimin için! 🙌'];
   if (secret) L.push('', '⚠️ **Konuda bir API anahtarına benzeyen metin vardı; otomatik olarak sildim.** Bu anahtarı kullandıysan, ilgili hizmetten **iptal edip yenisini oluşturmanı** öneririm (silinen metin düzenleme geçmişinde görünebilir).');
   if (missing.length) L.push('', 'Konuyu çözebilmem için şu bilgiler eksik ya da çok kısa kalmış:', ...missing.map(m => `- ${m}`), '', 'Konuyu düzenleyip bunları ekleyebilirsin; eklenince etiket kendiliğinden kalkar. 14 gün içinde bilgi gelmezse konu kapatılır (istediğin zaman yeniden açabilirsin).');
   else L.push('', kind === 'bug' ? 'Hata kaydı alındı; en kısa sürede bakılacak.' : kind === 'idea' ? 'Önerin kaydedildi. Aynı fikre 👍 verenler arttıkça yol haritasında yukarı çıkar.' : 'Kaydın alındı; kılavuz bağlantısı doğrulanınca eklenecek.');
   if (dups.length) L.push('', 'Benzer açık konular:', ...dups.map(d => `- #${d.number} ${esc(d.title)}`), '', 'Aynıysa, oradaki 👍 ile destek vermen yeterli.');
+  if (owner) L.push('', `cc @${owner} (bakımcıya bildirim gider; onay için bu konuya \`/onayla\`, reddetmek için \`/reddet\` yaz)`);
   return L.join('\n');
 }
 
@@ -120,9 +121,32 @@ async function runTriage({ github, context, core }) {
   for (const n of toDrop) await github.rest.issues.removeLabel({ ...ctx.repo, issue_number: issue.number, name: n }).catch(() => {});
   const first = context.payload.action === 'opened';
   if (first || missing.length || secret || names.includes(LABELS.needs)) {
-    const r = await upsertComment(github, ctx, issue.number, MARK, triageComment({ kind, missing, secret, dups }));
+    const r = await upsertComment(github, ctx, issue.number, MARK, triageComment({ kind, missing, secret, dups, owner: first ? context.repo.owner : '' }));
     core.info(`#${issue.number} ${kind}: eksik=${missing.length} sır=${secret} benzer=${dups.length} yorum ${r}`);
   }
+}
+
+/* Bakımcı onayı: yalnızca depo sahibinin yorumundaki /onayla ya da /reddet komutu işlenir. */
+function parseCommand(body) {
+  const m = String(body || '').trim().match(/^\/(onayla|reddet)\b/i);
+  return m ? m[1].toLowerCase() : null;
+}
+async function runApproval({ github, context, core }) {
+  const c = context.payload.comment, issue = context.payload.issue;
+  if (!c || !issue || issue.pull_request) return;
+  const cmd = parseCommand(c.body); if (!cmd) return;
+  if (!c.user || c.user.login !== context.repo.owner || c.user.type !== 'User') { core.notice('Komut depo sahibi dışından geldi; yok sayıldı.'); return; }
+  const base = { ...context.repo, issue_number: issue.number };
+  if (cmd === 'onayla') {
+    await github.rest.issues.addLabels({ ...base, labels: [LABELS.approved] });
+    await github.rest.issues.removeLabel({ ...base, name: LABELS.needs }).catch(() => {});
+    await github.rest.issues.createComment({ ...base, body: '✅ Bakımcı onayladı; uygulama sırasına alındı. Ne zaman yayına gireceği CHANGELOG\'da görünür.' });
+  } else {
+    await github.rest.issues.addLabels({ ...base, labels: [LABELS.rejected] });
+    await github.rest.issues.createComment({ ...base, body: 'Bakımcı bu konuyu şimdilik kapsam dışı buldu; kapatılıyor. Gerekçe eklemek ya da yeniden açmak istersen yazabilirsin.' });
+    await github.rest.issues.update({ ...base, state: 'closed', state_reason: 'not_planned' });
+  }
+  core.info(`#${issue.number}: ${cmd}`);
 }
 
 async function runDigest({ github, context, core }) {
@@ -166,4 +190,4 @@ async function runAi({ github, context, core, fetchImpl = fetch, key = process.e
   await upsertComment(github, context, issue.number, AI_MARK, `${AI_MARK}\n🤖 **Otomatik ön değerlendirme** (yapay zeka; hata yapabilir, bakımcı doğrulamalıdır)\n\n${ai.ozet}\n\n- Alan: ${ai.alan}${ai.oncelik ? `\n- Önerilen öncelik: ${ai.oncelik}` : ''}`);
 }
 
-module.exports = { sections, kindOf, missingInfo, hasSecret, redact, similarity, duplicates, triageComment, digestBody, parseAi, runTriage, runDigest, runAi, LABELS, MARK };
+module.exports = { parseCommand, runApproval, sections, kindOf, missingInfo, hasSecret, redact, similarity, duplicates, triageComment, digestBody, parseAi, runTriage, runDigest, runAi, LABELS, MARK };

@@ -11,28 +11,31 @@
 <meta property="og:description" content="Hesapsız, ücretsiz. Yazarken makale bul, atıf koy, kaynakça kendiliğinden hazır: APA, İSNAD, MLA, Chicago, Harvard, IEEE. Zotero/Mendeley'den aktar.">
 <meta property="og:locale" content="tr_TR">
 <meta name="theme-color" content="#2f5fd0">
+<script>try{var t=localStorage.getItem("theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" onload="render()"></script>
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2330;--mut:#556070;--line:#e3e6ec;--acc:#2f5fd0;--acc2:#e8eefc;--ok:#1a7f4b;--warn:#b54708}
+:root{--bg:#faf8f3;--card:#fff;--ink:#1f2433;--mut:#5a6372;--line:#e8e4da;--acc:#2f5fd0;--acc2:#e8eefc;--ok:#1a7f4b;--warn:#b54708;--hi:#ffe08a;--field:#fff;--hov:#f1eee6;--soft:#f4f1e8;--txt2:#3c4454;--okbg:#e3f6ec;--warnbg:#fff7ed;--warnline:#fed7aa;--warnink:#7c2d12;--onacc:#fff;--code:#efece3;--serif:Georgia,'Iowan Old Style','Palatino Linotype',Palatino,serif}
+:root[data-theme=dark]{--bg:#12151c;--card:#1a1e28;--ink:#e8eaf0;--mut:#a5aec0;--line:#2b3140;--acc:#8fabff;--acc2:#222a45;--ok:#5fd39a;--warn:#f0a35e;--hi:#5a4a10;--field:#141821;--hov:#242938;--soft:#1f2433;--txt2:#c8cfdc;--okbg:#14301f;--warnbg:#33210f;--warnline:#6b4519;--warnink:#f7d6b3;--onacc:#0b1020;--code:#252a38;color-scheme:dark}
 *{box-sizing:border-box}
 html{font-size:16px}
 body{margin:0;font:1rem/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+::selection{background:var(--hi);color:#1f2433}
+header{background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .bar{max-width:1100px;margin:auto;display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
-.logo{font-weight:700;font-size:1.1rem}
+.logo{font:700 1.2rem var(--serif);display:flex;align-items:center;gap:8px;letter-spacing:-.01em}.logo svg{flex:none}
 nav{display:flex;gap:4px;flex-wrap:wrap}
 nav button,.gear{border:0;background:none;padding:9px 14px;border-radius:10px;cursor:pointer;font:inherit;color:var(--mut)}
-nav button:hover,.gear:hover{background:#f0f2f6}
+nav button:hover,.gear:hover{background:var(--hov)}.theme{border:0;background:none;padding:8px 10px;border-radius:10px;cursor:pointer;font:inherit;color:var(--mut)}.theme:hover{background:var(--hov)}
 nav button.on,.gear.on{background:var(--acc2);color:var(--acc);font-weight:600}
-.badge:not(:empty){background:var(--acc);color:#fff;border-radius:99px;padding:0 7px;font-size:.78rem;margin-left:2px}
+.badge:not(:empty){background:var(--acc);color:var(--onacc);border-radius:99px;padding:0 7px;font-size:.78rem;margin-left:2px}
 .sp{flex:1}
-select,input[type=text],input[type=password],textarea{font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;color:var(--ink);max-width:100%}
-select:focus,input:focus,textarea:focus{outline:2px solid #b8c9f5;outline-offset:1px}
-:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;border-radius:6px}
+select,input[type=text],input[type=password],textarea{font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--field);color:var(--ink);max-width:100%}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
 .skip{position:absolute;left:-999px;top:8px;background:#1d4ed8;color:#fff;padding:8px 14px;border-radius:8px;z-index:20}.skip:focus{left:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-button.b{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:9px 15px;cursor:pointer;font:inherit}
+button.b{background:var(--acc);color:var(--onacc);border:0;border-radius:10px;padding:9px 15px;cursor:pointer;font:inherit}
 button.b:hover:not(:disabled){filter:brightness(1.08)}
 button.b:disabled{opacity:.55;cursor:default}
 button.b.g,label.b.g{background:var(--acc2);color:var(--acc);border-radius:10px;padding:9px 15px;display:inline-block}
@@ -42,25 +45,47 @@ button.b.big{padding:12px 22px}
 main{max-width:1100px;margin:auto;padding:18px 16px 60px}
 h2{margin:0 0 6px;font-size:1.2rem}
 h3{margin:0 0 4px;font-size:1rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(31,36,51,.04)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row input[type=text]{flex:1;min-width:200px}
 .meta{color:var(--mut);font-size:.88rem}
 .note{font-size:.86rem;color:var(--mut)}
 .tag{display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:99px;background:var(--acc2);color:var(--acc);margin-left:6px;vertical-align:middle;font-weight:500}
-.tag.oa{background:#e3f6ec;color:var(--ok);margin-left:0;margin-right:6px}
-.abs{font-size:.9rem;margin:6px 0;color:#344054}
+.tag.oa{background:var(--okbg);color:var(--ok);margin-left:0;margin-right:6px}
+.abs{font-size:.9rem;margin:6px 0;color:var(--txt2)}
 .view{display:none}.view.on{display:block}
-.guide{background:#f2f6ff;border-color:#cfdcf9}
-.guide ol{margin:6px 0 10px;padding-left:22px}
+.guide{background:transparent;border:0;box-shadow:none;padding:0}
+.hero{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 0% 0%,var(--soft) 0%,var(--card) 60%);border:1px solid var(--line);border-radius:24px;padding:36px 34px 30px;margin-bottom:18px}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:.82rem;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 12px;margin:0 0 14px}
+.eyebrow b{color:var(--ok)}
+.hero-h{font:700 clamp(1.75rem,4.4vw,2.8rem)/1.14 var(--serif);letter-spacing:-.015em;margin:0 0 12px;max-width:18em}
+.hero-h mark{background:linear-gradient(transparent 60%,var(--hi) 60%);color:inherit;padding:0 .08em}
+.hero-p{font-size:1.08rem;color:var(--txt2);max-width:38em;margin:0 0 18px}
+.hero-cta{margin-bottom:10px}.hero-cta .b{box-shadow:0 6px 16px -8px var(--acc)}
+.hero-note{font-size:.82rem;color:var(--mut);max-width:44em;margin:0 0 22px}
+.mock{background:linear-gradient(135deg,#3c55d6,#14a38b);border-radius:20px;padding:16px;margin:6px 0 26px}
+.mock-in{background:var(--card);border-radius:12px;padding:20px 22px;box-shadow:0 12px 30px -16px rgba(0,0,0,.4);color:var(--ink)}
+.mock h4{font:700 .95rem var(--serif);margin:0 0 8px}.mock .ln{height:7px;border-radius:4px;background:var(--line);margin:9px 0}
+.mock .cite{display:inline-block;font-size:.8rem;border:1px solid var(--acc);color:var(--acc);border-radius:7px;padding:0 7px;margin:0 3px}
+.mock .refs-m{border-top:1px solid var(--line);margin-top:14px;padding-top:10px;font-size:.78rem;color:var(--txt2)}.mock .refs-m p{margin:0 0 5px;padding-left:18px;text-indent:-18px}
+.mock .bubble{display:inline-flex;gap:6px;align-items:center;font-size:.8rem;background:var(--ink);color:var(--card);border-radius:99px;padding:5px 12px;margin-top:6px}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:0 0 22px}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.feat svg{width:26px;height:26px;stroke:var(--acc);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}
+.feat h3{font:700 1.02rem var(--serif);margin:0 0 4px}.feat p{margin:0;font-size:.9rem;color:var(--txt2)}
+.steps{list-style:none;counter-reset:s;padding:0;margin:0 0 6px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.steps li{counter-increment:s;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:12px 14px 12px 50px;position:relative;font-size:.92rem}
+.steps li:before{content:counter(s);position:absolute;left:12px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--onacc);display:grid;place-items:center;font-weight:700}
+@media(max-width:560px){.hero{padding:22px 16px 18px;border-radius:18px}.mock{padding:10px}.mock-in{padding:14px}}
+@media(prefers-reduced-motion:no-preference){.hero-cta .b{transition:transform .15s}.hero-cta .b:hover{transform:translateY(-1px)}}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 #dlSel{max-width:130px}
 .toolbar .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .toolbar select#pick{max-width:240px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
-.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:3px 11px;font:inherit;font-size:.84rem;cursor:pointer;color:var(--ink)}
-.chip:hover{background:var(--acc2);border-color:#c5d3f7}
-.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.chip{border:1px solid var(--line);background:var(--field);border-radius:99px;padding:3px 11px;font:inherit;font-size:.84rem;cursor:pointer;color:var(--ink)}
+.chip:hover{background:var(--acc2);border-color:var(--acc)}
+.chip.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
 .chip .cnt{opacity:.7;font-size:.78rem}
 .chip input{border:0;outline:0;font:inherit;width:140px;padding:0;background:none}
 .cardchips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;align-items:center}
@@ -69,37 +94,38 @@ h3{margin:0 0 4px;font-size:1rem}
 .card.more{padding:12px 18px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .seg{display:none}
-.greek{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 10px}.greek[hidden]{display:none}.greek .gr{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0}.greek button{min-width:38px;height:38px;border:1px solid var(--line);background:#fff;border-radius:8px;font:1.15rem/1 'Times New Roman',serif;cursor:pointer;color:var(--ink)}.greek button:hover{background:var(--acc2);border-color:var(--acc)}.greek .lbl{font-size:.8rem;color:var(--mut);margin:4px 0 0}
-@media(max-width:860px){.seg{display:flex;gap:6px;margin:10px 0 8px}.seg button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;font:inherit;cursor:pointer;color:var(--mut)}.seg button[aria-pressed=true]{background:var(--acc2);color:var(--acc);border-color:var(--acc);font-weight:600}.grid[data-pane=write] .prev{display:none}.grid[data-pane=prev] #doc{display:none}.grid{grid-template-columns:1fr}.bar{gap:4px 8px}.logo{width:100%}.bar>.sp{display:none}.gear{margin-left:auto}}
+.greek{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 10px}.greek[hidden]{display:none}.greek .gr{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0}.greek button{min-width:38px;height:38px;border:1px solid var(--line);background:#fff;border-radius:8px;font:1.15rem/1 'Times New Roman',serif;cursor:pointer;color:var(--ink)}.greek button:hover{background:var(--acc2);border-color:var(--acc)}.greek .lbl{font-size:.8rem;color:var(--mut);margin:4px 0 0}
+@media(max-width:860px){.seg{display:flex;gap:6px;margin:10px 0 8px}.seg button{flex:1;border:1px solid var(--line);background:var(--field);border-radius:10px;padding:9px;font:inherit;cursor:pointer;color:var(--mut)}.seg button[aria-pressed=true]{background:var(--acc2);color:var(--acc);border-color:var(--acc);font-weight:600}.grid[data-pane=write] .prev{display:none}.grid[data-pane=prev] #doc{display:none}.grid{grid-template-columns:1fr}.bar{gap:4px 8px}.logo{width:100%}.bar>.sp{display:none}.gear{margin-left:auto}}
 textarea{width:100%;min-height:340px;resize:vertical;line-height:1.65}
 .prev{min-height:340px;line-height:1.7}
 .prev .refs{border-top:1px solid var(--line);margin-top:18px;padding-top:10px;font-size:.92rem}
 .prev .refs p{margin:0 0 8px;padding-left:28px;text-indent:-28px}
-.prev .fn{font-size:.85rem;color:#344054}
+.prev .fn{font-size:.85rem;color:var(--txt2)}
 .eq{display:flex;align-items:center;margin:.6em 0}.eqc{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;padding:.45em 0}.eqc .katex-display{margin:0}.eqn{min-width:3em;text-align:right}
 .empty{color:var(--mut);text-align:center;padding:26px 10px}
 .empty .row{justify-content:center;margin-top:10px}
 a{color:var(--acc)}
-code{background:#f0f2f6;padding:0 4px;border-radius:4px;font-size:.88em}
+code{background:var(--code);padding:0 4px;border-radius:4px;font-size:.88em}
 footer{max-width:1100px;margin:0 auto;padding:6px 16px 28px;color:var(--mut);font-size:.82rem;text-align:center}
 footer a{color:var(--mut)}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#1c2330;color:#fff;padding:11px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;z-index:20;white-space:pre-line;box-shadow:0 6px 24px #0003}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
 #toast a,#toast button{color:#9bbcff;background:none;border:0;font:inherit;cursor:pointer;text-decoration:underline;padding:0 0 0 8px}
-.warnbox{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:12px;padding:12px 14px}
+.warnbox{background:var(--warnbg);border:1px solid var(--warnline);color:var(--warnink);border-radius:12px;padding:12px 14px}
 .warnbox .row{margin-top:8px}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">İçeriğe geç</a>
 <header><div class="bar">
-  <span class="logo">📚 Akademik Asistan</span>
+  <span class="logo"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2f5fd0"/><path d="M9 9h8a4 4 0 0 1 4 4v10a3 3 0 0 0-3-3H9z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24" cy="10" r="2.4" fill="#ffe08a"/></svg>Akademik Asistan</span>
   <nav aria-label="Bölümler">
     <button data-v="write" class="on" aria-current="page">✍️ Yaz</button>
     <button data-v="sources">📚 Kaynaklarım <span id="cnt" class="badge"></span></button>
     <button data-v="ask">💬 PDF'e Sor</button>
   </nav>
   <span class="sp"></span>
+  <button class="theme" id="themeBtn" type="button" title="Açık / koyu görünüm" aria-label="Açık ya da koyu görünüme geç">🌓</button>
   <button class="gear" data-v="settings" title="Ayarlar" aria-label="Ayarlar">⚙️ Ayarlar</button>
 </div></header>
 
@@ -109,17 +135,32 @@ footer a{color:var(--mut)}
 <!-- ============ YAZ ============ -->
 <section id="write" class="view on">
   <div class="warnbox" id="bkStrip" role="status" style="display:none"><span id="bkStripTxt"></span> <button class="b s" id="bkStripBtn" type="button">Yedekle</button></div>
-  <div class="card guide" id="guide">
-    <h2 style="margin:0 0 2px;font-size:1.15rem">Yazarken makale bul, atıfın ve kaynakçan kendiliğinden hazır olsun.</h2>
-    <p class="note" style="margin:0 0 8px">Ücretsiz, hesap yok. APA, İSNAD, MLA, Chicago, Harvard ve IEEE. Zotero ve Mendeley'den aktarabilirsin. Yazdıkların ve kaynakların tarayıcında kalır; makale ararken yalnızca arama terimleri OpenAlex'e gider (yapay zekayı sen açarsan ilgili metin seçtiğin sağlayıcıya da gider).</p>
-    <b>Nasıl kullanılır? 3 kolay adım</b>
-    <ol>
-      <li><b>Yaz:</b> Aşağıdaki kutuya yazmaya başla.</li>
-      <li><b>Kaynak bul:</b> İmleci bir cümlenin üstüne koy, <b>🔎 Kaynak öner</b>'e bas.</li>
-      <li><b>Atıf koy:</b> Beğendiğin makalede <b>Atıf koy</b>'a bas. Atıf ve kaynakça kendiliğinden hazırlanır.</li>
-    </ol>
-    <div class="row"><button class="b s" id="sampleBtn">📘 Örnek projeyi yükle</button><button class="b g s" id="guideOk">Anladım, gizle</button></div>
-  </div>
+  <section class="hero guide" id="guide" aria-labelledby="heroH">
+    <p class="eyebrow"><b>●</b> Ücretsiz · hesap yok · yazdıkların tarayıcında kalır</p>
+    <h2 class="hero-h" id="heroH">Yazarken <mark>kaynağını bul</mark>, atıfın ve kaynakçan <mark>kendiliğinden</mark> hazır olsun.</h2>
+    <p class="hero-p">Metnini yaz, gerçek makalelerden kaynak öner, tek tıkla atıf koy. APA, İSNAD, MLA, Chicago, Harvard ve IEEE; Zotero ve Mendeley'den aktar; Word'e ver.</p>
+    <div class="row hero-cta"><button class="b big" id="sampleBtn">Örnek projeyle dene</button><button class="b g big" id="guideOk">Boş sayfayla başla</button></div>
+    <p class="hero-note">Yazdıkların ve kaynakların tarayıcında kalır; makale ararken yalnızca arama terimleri OpenAlex'e gider (yapay zekayı sen açarsan ilgili metin seçtiğin sağlayıcıya da gider).</p>
+    <div class="mock" aria-hidden="true"><div class="mock-in">
+      <h4>Giriş</h4>
+      <div class="ln" style="width:92%"></div>
+      <div class="ln" style="width:70%;display:inline-block"></div><span class="cite">(Yılmaz ve Kaya, 2020)</span>
+      <div class="ln" style="width:86%"></div>
+      <div class="ln" style="width:48%;display:inline-block"></div><span class="cite">(Demir, 2018)</span>
+      <div class="ln" style="width:64%"></div>
+      <div><span class="bubble">🔎 Bu cümleye uyan 6 makale bulundu</span></div>
+      <div class="refs-m"><b>Kaynakça</b><p>Demir, A. (2018). Örnek bir kitap başlığı. Örnek Yayınları.</p><p>Yılmaz, B., &amp; Kaya, C. (2020). Örnek bir makale başlığı. <i>Örnek Dergi, 12</i>(3), 45–67.</p></div>
+    </div></div>
+    <div class="feats">
+      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg><h3>Gerçek makaleler</h3><p>250 milyondan fazla eser içinde arama yapılır (OpenAlex). Uydurma kaynak yok; her kayıt gerçek bir yayına bağlı.</p></div>
+      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v5H7zM14 7h4v5h-4z"/><path d="M7 12c0 3 1 4 3 5M14 12c0 3 1 4 3 5"/></svg><h3>Tek tıkla atıf</h3><p>İmleci bir cümleye koy, öneriyi seç. Atıf cümleye girer, kaynakça kendiliğinden oluşur.</p></div>
+      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/></svg><h3>Altı atıf stili</h3><p>APA, İSNAD (gerçek dipnot), MLA, Chicago, Harvard, IEEE. Stili değiştirince tüm atıflar güncellenir.</p></div>
+      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg><h3>Zotero ve Mendeley'den taşı</h3><p>.bib, .ris, .json dosyalarını yükle; Scientific WorkPlace .tex kaynakçalarını da al.</p></div>
+      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h4M10 13h5M10 17h5"/></svg><h3>Word'e ver</h3><p>Yazı tipi, kenar boşluğu, sayfa numarası ve kapak sayfasıyla .docx; İSNAD dipnotları gerçek Word dipnotu olur.</p></div>
+      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="3"/><path d="M9 20l3-4 3 4M9 10h6"/></svg><h3>Kendi yapay zekanı seç</h3><p>İsteğe bağlı: PDF'ine soru sor. Yerel modelini ya da Claude, OpenAI, Gemini'yi kullan; varsayılan olarak kapalı.</p></div>
+    </div>
+    <ol class="steps"><li><b>Yaz.</b> Aşağıdaki kutuya yazmaya başla.</li><li><b>Kaynak bul.</b> İmleci bir cümleye koy, <b>🔎 Kaynak öner</b>'e bas.</li><li><b>Atıf koy.</b> Beğendiğin makalede <b>Atıf koy</b>'a bas; kaynakça hazır.</li></ol>
+  </section>
 
   <div class="toolbar">
     <button class="b" id="suggBtn" title="İmleç bir cümledeyse onu, metin seçiliyse seçileni kullanır">🔎 Kaynak öner</button>
@@ -353,7 +394,7 @@ footer a{color:var(--mut)}
   </div>
 </section>
 </main>
-<footer>Akademik Asistan <b>v0.1.1-beta</b> · <a href="https://github.com/serkanice/akademik-asistan/issues/new/choose" target="_blank" rel="noopener">Hata bildir / öneri</a> · <a href="https://github.com/serkanice/akademik-asistan/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Sürüm notları</a> · MIT lisansı</footer>
+<footer>Akademik Asistan <b>v0.1.1-beta</b> · <a href="#" id="showHero">Tanıtımı göster</a> · <a href="https://github.com/serkanice/akademik-asistan/issues/new/choose" target="_blank" rel="noopener">Hata bildir / öneri</a> · <a href="https://github.com/serkanice/akademik-asistan/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Sürüm notları</a> · MIT lisansı</footer>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1421,7 +1462,9 @@ const GREEK={'Küçük harfler':[['α','alpha','alfa'],['β','beta','beta'],['γ
 document.querySelectorAll('.chip[data-q]').forEach(b=>b.onclick=()=>{$('#q').value=b.dataset.q;search(true);});
 $('#pdfBtn2').onclick=()=>pdfOut();
 if(LS.getItem('guide')==='1'||(LS.getItem('doc')||'').trim())$('#guide').style.display='none';
-$('#guideOk').onclick=()=>{LS.setItem('guide','1');$('#guide').style.display='none';};
+$('#guideOk').onclick=()=>{LS.setItem('guide','1');$('#guide').style.display='none';$('#doc').focus();};
+$('#themeBtn').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;LS.setItem('theme',n);document.querySelector('meta[name=theme-color]').content=n==='dark'?'#1a1e28':'#2f5fd0';};
+$('#showHero').onclick=e=>{e.preventDefault();LS.setItem('guide','0');$('#guide').style.display='';goto('write');window.scrollTo(0,0);};
 /* ---------- örnek proje (ilk kullanım için) ---------- */
 const SAMPLE_CSL=[
  {id:'s1','citation-key':'lecun2015deep',type:'article-journal',title:'Deep learning','container-title':'Nature',volume:'521',issue:'7553',page:'436-444',DOI:'10.1038/nature14539',author:[{family:'LeCun',given:'Yann'},{family:'Bengio',given:'Yoshua'},{family:'Hinton',given:'Geoffrey'}],issued:{'date-parts':[[2015]]}},
@@ -1443,7 +1486,7 @@ window.loadSample=()=>{
   save();render();goto('write');
   toast(empty?'Örnek proje yüklendi ✓ Sağdaki önizlemede atıf ve kaynakçayı gör.':'Örnek kaynaklar eklendi (Örnek proje koleksiyonu). Mevcut metnine dokunulmadı.');
 };
-$('#sampleBtn').onclick=loadSample;
+$('#sampleBtn').onclick=()=>{loadSample();LS.setItem('guide','1');$('#guide').style.display='none';window.scrollTo(0,0);};
 
 /* ---------- yedek / indirme ---------- */
 const colNamesOf=w=>(w.cols||[]).map(colName).filter(Boolean);

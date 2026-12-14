@@ -91,7 +91,7 @@ const yap = (issue, action = 'opened', varolan = []) => {
   kontrol('YZ sonucu: yalnızca beyaz listedeki etiketler eklenir', e.log.labels.join() === 'yapay-zeka-özeti,öncelik-yüksek' && /Otomatik ön değerlendirme/.test(e.log.comments[0])); }
 
 // 9) İş akışı dosyaları: sabitlenmiş eylemler, kabuğa issue metni verilmez
-for (const f of ['triaj', 'bayat', 'haftalik-ozet', 'test']) {
+for (const f of ['triaj', 'bayat', 'haftalik-ozet', 'test', 'onay']) {
   const y = readFileSync(new URL(`../.github/workflows/${f}.yml`, import.meta.url), 'utf8');
   const kullan = [...y.matchAll(/uses:\s*(\S+)/g)].map(m => m[1]);
   kontrol(`${f}.yml: tüm eylemler tam SHA'ya sabit`, kullan.every(u => /@[0-9a-f]{40}$/.test(u)), kullan.join(' '));
@@ -99,6 +99,19 @@ for (const f of ['triaj', 'bayat', 'haftalik-ozet', 'test']) {
 }
 const triaj = readFileSync(new URL('../.github/workflows/triaj.yml', import.meta.url), 'utf8');
 kontrol('triaj.yml: izinler en az (issues: write, contents: read)', /contents: read/.test(triaj) && /issues: write/.test(triaj) && !/pull-requests: write|contents: write/.test(triaj));
+
+// 10) Bakımcı onayı
+kontrol('/onayla ve /reddet komutları ayrıştırılır', T.parseCommand('/onayla') === 'onayla' && T.parseCommand('  /Reddet neden') === 'reddet' && T.parseCommand('onayla') === null && T.parseCommand('bence /onayla') === null);
+const onay = (login, body, type = 'User') => { const e = yap({ title: 'x', body: 'y' }); e.context.payload.comment = { body, user: { login, type } }; return e; };
+{ const e = onay('serkanice', '/onayla'); e.context.repo.owner = 'serkanice'; await T.runApproval(e);
+  kontrol('Sahibin /onayla yorumu: onaylandı etiketi + yorum', e.log.labels.includes('onaylandı') && e.log.comments.length === 1); }
+{ const e = onay('yabanci', '/onayla'); e.context.repo.owner = 'serkanice'; await T.runApproval(e);
+  kontrol('Başkasının /onayla yorumu yok sayılır', e.log.labels.length === 0 && e.log.comments.length === 0); }
+{ const e = onay('serkanice', '/onayla', 'Bot'); e.context.repo.owner = 'serkanice'; await T.runApproval(e);
+  kontrol('Bot hesabından gelen komut yok sayılır', e.log.labels.length === 0); }
+{ const e = onay('serkanice', '/reddet'); e.context.repo.owner = 'serkanice'; await T.runApproval(e);
+  kontrol('/reddet: etiket, yorum ve kapatma', e.log.labels.includes('reddedildi') && e.log.updates.some(u => u.state === 'closed')); }
+kontrol('Triyaj yorumu bakımcıyı anar ve komutları anlatır', /cc @serkanice/.test(T.triageComment({ kind: 'bug', missing: [], secret: false, dups: [], owner: 'serkanice' })) && /\/onayla/.test(T.triageComment({ kind: 'bug', missing: [], secret: false, dups: [], owner: 'serkanice' })));
 
 console.log(hata ? `\n${hata} sınama BAŞARISIZ` : '\nTüm triyaj sınamaları geçti');
 process.exit(hata ? 1 : 0);

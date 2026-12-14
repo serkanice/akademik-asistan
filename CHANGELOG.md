@@ -1,6 +1,8 @@
 # Sürüm notları / Changelog
 
 ## Yayınlanmamış
+- **Yeni görünüm:** sıcak tonlu açılış sayfası (vaat, örnek önizleme, altı özellik kartı, üç adım), serif başlıklar, yeni logo, **koyu tema** (otomatik ya da 🌓 düğmesiyle), alt bilgide "Tanıtımı göster".
+- **Bakımcı onayı:** konu açılınca e-posta; `/onayla` ya da `/reddet` yazınca etiketleme (`docs/OTOMASYON.md`).
 - **Geri bildirim otomasyonu** (`docs/OTOMASYON.md`): konu açılınca sınıflama, eksik bilgi isteme, sır benzeri metni silme, benzer konu önerme; 14 gün sessiz kalan "bilgi bekleniyor" konuları kapatma; her pazartesi "Haftalık özet"; isteğe bağlı yapay zeka ön değerlendirmesi (anahtar yoksa kapalı). Kod değiştirmez.
 - **Hata düzeltmesi:** "Hata bildir" şablonu geçersiz YAML olduğu için GitHub'da görünmüyor olabilirdi; düzeltildi. Şablonda adı geçen etiketler (hata, öneri, şablon, stil) depoda yoktu; oluşturuldu.
 - Tüm GitHub Actions eylemleri tam SHA'ya sabitlendi.

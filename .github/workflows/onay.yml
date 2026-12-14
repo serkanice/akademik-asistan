@@ -1,0 +1,21 @@
+name: Bakımcı onayı
+# Depo sahibi bir konuya "/onayla" ya da "/reddet" yazınca etiketler (e-postayı yanıtlamak da yeter).
+# Yalnızca depo sahibinin yorumu dikkate alınır; kod çalıştırmaz, birleştirme yapmaz.
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+  issues: write
+jobs:
+  onay:
+    if: github.event.issue.pull_request == null
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        with:
+          script: |
+            await require('./.github/scripts/triage.cjs').runApproval({ github, context, core });

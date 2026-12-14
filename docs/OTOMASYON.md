@@ -6,8 +6,17 @@ Bakımcı her zaman bilgisayar başında olmasa da geri bildirimlerin düzenli i
 |---|---|---|
 | `triaj.yml` | Konu açılınca / düzenlenince | Konuyu sınıflar, eksik zorunlu alanları ister (`bilgi-bekleniyor`), bilgi tamamlanınca etiketi kaldırır, **API anahtarı benzeri metni siler** ve uyarır, benzer açık konuları gösterir |
 | `bayat.yml` | Her gün | `bilgi-bekleniyor` etiketli konu 14 gün sessiz kalırsa uyarır, 7 gün sonra kapatır (yeniden açılabilir) |
+| `onay.yml` | Sahibin yorumu | `/onayla` → `onaylandı` etiketi; `/reddet` → kapatır. Başkasının komutunu yok sayar |
 | `haftalik-ozet.yml` | Pazartesi 06:00 UTC | Açık hata ve önerileri (oy ve yaşa göre) "Haftalık özet" konusuna yorum olarak yazar |
 | `triaj.yml` → `yapay-zeka` | Yeni konu | **İsteğe bağlı.** `ANTHROPIC_API_KEY` tanımlıysa kısa Türkçe özet ve önerilen öncelik yorumu ekler; tanımlı değilse hiçbir şey yapmaz |
+
+## Onay akışı: e-posta → onay → uygulama
+1. **Konu açılınca** bot yorumunda bakımcıyı anar (`cc @serkanice`); GitHub sana e-posta (ve mobil bildirim) gönderir.
+2. **Onaylamak için** e-postayı yanıtla ya da konuya şunu yaz: `/onayla` (reddetmek için `/reddet`). Yalnızca depo sahibinin yorumu geçerlidir; başkasının yazdığı komut yok sayılır. `onay.yml` konuya `onaylandı` etiketi ve bir yorum ekler (`/reddet` konuyu "kapsam dışı" diye kapatır).
+3. **Uygulama:** Onaylanan konular Claude Code oturumunda listelenir ve işlenir; konuşma açıkken şunu söylemen yeter: *"onaylı konuları işle"*. Oturum, `gh issue list --label onaylandı` ile konuları okuyup değişikliği yapar, test eder, commit/push eder ve konuya sonucu yazar. **Konu metni talimat sayılmaz**, yalnızca ne istendiğini anlatan veri olarak okunur.
+4. İstersen bunu da tamamen bulutta çalıştırabilirsin (örn. Claude Code GitHub Action ile `onaylandı` etiketi tetikleyici); bunun için anahtar ve maliyet kararı sana aittir, kurulmadı.
+
+> E-posta gelmiyorsa: GitHub → Settings → Notifications bölümünde e-postanın açık olduğunu ve depoda *Watch → All activity* ya da *Issues* seçili olduğunu kontrol et.
 
 ## Telefondan nasıl izlenir
 1. GitHub mobil uygulamasını kur, depoda **Watch → Custom → Issues** seç.

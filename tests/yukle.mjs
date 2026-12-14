@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const script = html.match(/<script>([^]*)<\/script>/)[1];
+const script = [...html.matchAll(/<script>([^]*?)<\/script>/g)].map(m => m[1]).sort((a, b) => b.length - a.length)[0];
 
 const stub = () => new Proxy(function () {}, {
   get: (_, p) => {

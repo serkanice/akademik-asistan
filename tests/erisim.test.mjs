@@ -31,7 +31,7 @@ kontrol('Sayfa dili tr', /<html lang="tr">/.test(h));
 // 3) Açılış: başlık, açıklama, paylaşım etiketleri
 kontrol('Meta description 50-200 karakter', (() => { const d = (h.match(/name="description" content="([^"]+)"/) || [])[1] || ''; return d.length >= 50 && d.length <= 300; })());
 kontrol('og:title, og:description, og:type var', ['og:title', 'og:description', 'og:type'].every(k => h.includes(`property="${k}"`)));
-kontrol('İlk ekranda tek cümlelik vaat başlığı var', /<h2[^>]*>Yazarken makale bul/.test(h));
+kontrol("İlk ekranda tek cümlelik vaat başlığı var", /<h2[^>]*id="heroH"[^>]*>Yazarken <mark>kaynağını bul<\/mark>/.test(h));
 kontrol('Gizlilik ifadesi mutlak değil ("tam gizlilik" yok)', !/tam gizlilik|hiçbir şey dışarı çıkmaz|sunucuya gitmez/i.test(govde));
 
 // 4) Mobil: Yaz/Önizleme geçişi
