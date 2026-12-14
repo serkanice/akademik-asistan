@@ -1,5 +1,8 @@
 # Sürüm notları / Changelog
 
+## Yayınlanmamış
+- **Yunan harfi seçici:** "Yunan harfleri" düğmesi artık panel açar; 26 küçük ve 10 büyük harften (varyantlar dahil) istediğini seç. Formülün dışındaysa `$\alpha$`, içindeyse `{\alpha}` olarak imlecin yerine eklenir; panel açık kalır, Esc ile kapanır.
+
 ## v0.1.1-beta (2026-12-14)
 
 ### Mobil düzen

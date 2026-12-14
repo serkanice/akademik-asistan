@@ -39,5 +39,9 @@ kontrol('Mobil Yaz/Önizleme düğmeleri aria-pressed taşır', /id="paneW" aria
 kontrol('Mobilde yalnızca seçili bölme görünür (CSS)', /\.grid\[data-pane=write\] \.prev\{display:none\}/.test(h) && /\.grid\[data-pane=prev\] #doc\{display:none\}/.test(h));
 kontrol('Masaüstünde geçiş düğmeleri gizli', /\.seg\{display:none\}/.test(h));
 
+// 5) Yunan harfi seçici
+kontrol('Yunan harfleri düğmesi paneli açar (aria-expanded/controls)', /id="greekBtn" aria-expanded="false" aria-controls="greekPanel"/.test(h) && /id="greekPanel"[^>]*hidden/.test(h));
+kontrol('Seçicide 26 küçük ve 10 büyük harf tanımlı', (h.match(/\['[α-ωϵϑϕ]','[a-zA-Z]+','/g) || []).length === 26 && (h.match(/\['[Α-Ω]','[A-Za-z]+','/g) || []).length === 10);
+
 console.log(hata ? `\n${hata} sınama BAŞARISIZ` : '\nTüm erişilebilirlik sınamaları geçti');
 process.exit(hata ? 1 : 0);

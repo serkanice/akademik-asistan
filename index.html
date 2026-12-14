@@ -69,6 +69,7 @@ h3{margin:0 0 4px;font-size:1rem}
 .card.more{padding:12px 18px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .seg{display:none}
+.greek{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 10px}.greek[hidden]{display:none}.greek .gr{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0}.greek button{min-width:38px;height:38px;border:1px solid var(--line);background:#fff;border-radius:8px;font:1.15rem/1 'Times New Roman',serif;cursor:pointer;color:var(--ink)}.greek button:hover{background:var(--acc2);border-color:var(--acc)}.greek .lbl{font-size:.8rem;color:var(--mut);margin:4px 0 0}
 @media(max-width:860px){.seg{display:flex;gap:6px;margin:10px 0 8px}.seg button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;font:inherit;cursor:pointer;color:var(--mut)}.seg button[aria-pressed=true]{background:var(--acc2);color:var(--acc);border-color:var(--acc);font-weight:600}.grid[data-pane=write] .prev{display:none}.grid[data-pane=prev] #doc{display:none}.grid{grid-template-columns:1fr}.bar{gap:4px 8px}.logo{width:100%}.bar>.sp{display:none}.gear{margin-left:auto}}
 textarea{width:100%;min-height:340px;resize:vertical;line-height:1.65}
 .prev{min-height:340px;line-height:1.7}
@@ -158,9 +159,11 @@ footer a{color:var(--mut)}
     <button class="chip" data-snip="$\sqrt{x}$">kök</button>
     <button class="chip" data-snip="$\sum_{i=1}^{n} x_i$">toplam</button>
     <button class="chip" data-snip="$\int_{a}^{b} f(x)\,dx$">integral</button>
-    <button class="chip" data-snip="$\alpha, \beta, \gamma$">Yunan harfleri</button>
+    <button class="chip" id="greekBtn" aria-expanded="false" aria-controls="greekPanel">Yunan harfleri ▾</button>
     <button class="chip" data-snip="$$E=mc^2$$">numaralı denklem</button>
   </div>
+
+  <div id="greekPanel" class="greek" role="group" aria-label="Yunan harfleri" hidden></div>
 
   <div class="seg" role="group" aria-label="Görünüm"><button type="button" id="paneW" aria-pressed="true">✍️ Yaz</button><button type="button" id="panePrev" aria-pressed="false">👁 Önizleme</button></div>
   <div class="grid" data-pane="write">
@@ -1390,6 +1393,22 @@ document.querySelectorAll('.chip[data-snip]').forEach(b=>b.onclick=()=>{
   const t=$('#doc'),a=t.selectionStart,e=t.selectionEnd,x=b.dataset.snip;
   t.value=t.value.slice(0,a)+x+t.value.slice(e);t.focus();t.selectionStart=t.selectionEnd=a+x.length;t.oninput({target:t});
 });
+/* Yunan harfi seçici: açılan panelden istenen harf imlecin olduğu yere eklenir */
+const GREEK={'Küçük harfler':[['α','alpha','alfa'],['β','beta','beta'],['γ','gamma','gama'],['δ','delta','delta'],['ε','epsilon','epsilon'],['ϵ','varepsilon','epsilon (varyant)'],['ζ','zeta','zeta'],['η','eta','eta'],['θ','theta','teta'],['ϑ','vartheta','teta (varyant)'],['ι','iota','iyota'],['κ','kappa','kappa'],['λ','lambda','lamda'],['μ','mu','mü'],['ν','nu','nü'],['ξ','xi','ksi'],['π','pi','pi'],['ρ','rho','ro'],['σ','sigma','sigma'],['τ','tau','tau'],['υ','upsilon','ipsilon'],['φ','phi','fi'],['ϕ','varphi','fi (varyant)'],['χ','chi','ki'],['ψ','psi','psi'],['ω','omega','omega']],
+ 'Büyük harfler':[['Γ','Gamma','Gama'],['Δ','Delta','Delta'],['Θ','Theta','Teta'],['Λ','Lambda','Lamda'],['Ξ','Xi','Ksi'],['Π','Pi','Pi'],['Σ','Sigma','Sigma'],['Φ','Phi','Fi'],['Ψ','Psi','Psi'],['Ω','Omega','Omega']]};
+(()=>{
+  const P=$('#greekPanel'),B=$('#greekBtn');
+  P.innerHTML=Object.entries(GREEK).map(([k,a])=>`<div class="lbl">${k}</div><div class="gr">${a.map(([g,c,n])=>`<button type="button" data-g="${c}" title="${n} (\\${c})" aria-label="${n}">${g}</button>`).join('')}</div>`).join('')+'<div class="lbl">Formülün içindeysen {\\alpha}, dışındaysan $\\alpha$ olarak eklenir.</div>';
+  const set=o=>{P.hidden=!o;B.setAttribute('aria-expanded',o);B.textContent='Yunan harfleri '+(o?'▴':'▾');};
+  B.onclick=()=>set(P.hidden);
+  P.onkeydown=e=>{if(e.key==='Escape'){set(false);B.focus();}};
+  P.addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;
+    if(innerWidth<=860)setPane('write');
+    const t=$('#doc'),a=t.selectionStart,z=t.selectionEnd,before=t.value.slice(0,a).replace(/\\\$/g,'');
+    const inMath=(before.match(/\$/g)||[]).length%2===1;
+    const x=inMath?'{\\'+b.dataset.g+'}':'$\\'+b.dataset.g+'$';   /* {…}: sonrasına harf yazılsa da komut bozulmaz, kapanan $ öncesinde boşluk kalmaz */
+    t.value=t.value.slice(0,a)+x+t.value.slice(z);t.focus();t.selectionStart=t.selectionEnd=a+x.length;t.oninput({target:t});});
+})();
 document.querySelectorAll('.chip[data-q]').forEach(b=>b.onclick=()=>{$('#q').value=b.dataset.q;search(true);});
 $('#pdfBtn2').onclick=()=>pdfOut();
 if(LS.getItem('guide')==='1'||(LS.getItem('doc')||'').trim())$('#guide').style.display='none';
