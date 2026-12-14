@@ -16,6 +16,7 @@
 - **Atıflı yazım:** Metne `{{kaynak}}` ekle; atıf, dipnot ve kaynakça seçili stile göre otomatik üretilir. Stiller: APA 7, İSNAD, MLA 9, Chicago (yazar-yıl), Harvard, IEEE.
 - **Yazarken kaynak öner:** Yaz ekranında imleç bir cümledeyse (ya da metin seçiliyse) **🔎 Kaynak öner**: seçili yapay zeka modeli cümleden İngilizce arama terimleri üretir (model yoksa anahtar kelime yöntemi), OpenAlex'ten 6 gerçek makale önerilir; tek tıkla kütüphaneye ekleyip cümle sonuna atıf koyar. Yazı üretmez, kaynak uydurmaz.
 - **Matematik:** LaTeX (`$...$`, `$$...$$`), otomatik denklem numarası, `\label{}` / `\eqref{}` ile gönderme.
+- **Word'e aktar:** **⬇ İndir → Word (.docx)**: yazın, Şablon ayarlarına göre (yazı tipi, punto, kenar boşlukları, sayfa numarası, kapak) Word/LibreOffice dosyası olur. İSNAD dipnotları gerçek Word dipnotu olur. Formüller numaralı satırlar olarak gelir ama düzenlenebilir Word formülü değildir; atıf ve kaynakça düz metindir.
 - **Şablon:** `.docx`, `.pdf` veya `.tex` yazım kılavuzunu yükle; kenar boşlukları, yazı tipi, punto ve satır aralığı otomatik doldurulur. Yazılı kurallar için yapay zeka kullanılır. PDF çıktısı bu kurallara göre alınır.
 - **PDF'e soru sor:** Kendi PDF'ine soru sor. Model seçimi sana ait:
   - İnternet: Anthropic (Claude), OpenAI, Google Gemini, OpenRouter
@@ -121,6 +122,7 @@ Free, open-source, single-file academic writing helper. No server, sign-up, or i
 - **Cited writing:** insert `{{source}}` placeholders; in-text citations, footnotes and the bibliography are generated for the selected style (APA 7, İSNAD, MLA 9, Chicago author-date, Harvard, IEEE).
 - **Source suggestions while writing:** put the cursor in a sentence (or select text) and press **🔎 Kaynak öner**: your chosen AI model writes English search queries (keyword fallback without a model), OpenAlex returns 6 real papers, one click adds it to your library and inserts the citation at the end of the sentence. It never writes text or invents references.
 - **Math:** LaTeX (`$...$`, `$$...$$`), automatic equation numbers, `\label{}` / `\eqref{}` cross-references.
+- **Export to Word:** **⬇ İndir → Word (.docx)** writes your text with the Template settings (font, size, margins, page numbers, cover page). İSNAD notes become real Word footnotes. Equations are numbered lines but not editable Word equations; citations and the reference list are plain text.
 - **Templates:** upload a `.docx`, `.pdf` or `.tex` style guide; margins, font, size and line spacing are filled in automatically (AI reads the written rules). Print to PDF with those settings.
 - **Ask your PDF:** bring your own model: Anthropic, OpenAI, Google Gemini, OpenRouter, or a local server (llama.cpp, Ollama, LM Studio, Basalt, any OpenAI-compatible endpoint).
 

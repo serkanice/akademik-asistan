@@ -1,6 +1,13 @@
 # Sürüm notları / Changelog
 
-## Yayınlanmamış: erişilebilirlik ve açılış
+## Yayınlanmamış: Word (.docx) dışa aktarma
+- **⬇ İndir → Word (.docx):** Yazı, Şablon sekmesindeki yazı tipi, punto, satır aralığı, kenar boşlukları, iki yana yaslama, sayfa numarası ve kapak sayfasıyla Word dosyası olur. LibreOffice ve Word'de açılır.
+- **İSNAD dipnotları gerçek Word dipnotudur** (sayfa altında, numaralı). Kaynakça asılı girintili.
+- **Denklemler** numaralı satırlar olarak gelir; LaTeX okunur Unicode'a çevrilir (üs, alt indis, Yunan harfleri, kesir, kök, integral, toplam). Düzenlenebilir Word formülü (OMML) değildir.
+- Atıf ve kaynakça düz metindir; Word'de stil değiştirince güncellenmez.
+- Sınamalar: `tests/docx.test.mjs` (paket yapısı, kaçışlar, dipnotlar, denklem numaraları) CI'da çalışır; çıktılar ayrıca LibreOffice ile PDF'e çevrilip gözle denendi.
+
+## Yayınlanmış: erişilebilirlik ve açılış
 - **Erişilebilirlik:** Tüm giriş alanlarına ekran okuyucu adı verildi; "İçeriğe geç" bağlantısı, gezinmede `aria-current`, görünür klavye odak halkası (≥3:1) ve daha koyu ikincil metin rengi (≥5,9:1). Bölüm değişince odak yeni bölümün başlığına gidiyor.
 - **Açılış:** Sayfa başlığı ve açıklaması, paylaşım önizlemesi (Open Graph) ve ilk ekranda tek cümlelik vaat. Gizlilik ifadesi doğru: yazılar tarayıcıda kalır, arama terimleri OpenAlex'e, yapay zeka açıksa ilgili metin seçilen sağlayıcıya gider.
 - Statik denetimler `tests/erisim.test.mjs` içinde, CI'da çalışır.

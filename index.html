@@ -139,7 +139,7 @@ footer a{color:var(--mut)}
     </label>
     <button class="b g" id="copyDoc" title="Biçimli metni Word'e yapıştırmak için kopyalar">📋 Kopyala</button>
     <button class="b g" id="pdfBtn2" title="Sayfa düzeni Ayarlar'daki şablona göre">📄 PDF</button>
-    <select aria-label="İndir" id="dlSel" title="Metni ya da tüm projeyi indir"><option value="">⬇ İndir…</option><option value="txt">Ham metin (.txt)</option><option value="html">Biçimli metin (.html; Word / LibreOffice'te açılır)</option><option value="all">Tüm proje yedeği (.json)</option></select>
+    <select aria-label="İndir" id="dlSel" title="Metni ya da tüm projeyi indir"><option value="">⬇ İndir…</option><option value="txt">Ham metin (.txt)</option><option value="docx">Word (.docx)</option><option value="html">Biçimli metin (.html; Word / LibreOffice'te açılır)</option><option value="all">Tüm proje yedeği (.json)</option></select>
   </div>
   <input type="checkbox" id="suggAI" checked hidden>
 
@@ -921,7 +921,7 @@ window.rm=id=>{lib=lib.filter(x=>x.id!==id);save();render();};
 /* ---------- writing ---------- */
 /* KaTeX çıktısındaki satır sonları (SVG yolları) sonradan <br>'ye çevrilip köklerin çizimini bozmasın */
 const kx=(t,o)=>window.katex.renderToString(t,o).replace(/\s*\n\s*/g,' ');
-function build(text){
+function build(text,opt){
   const S0=S[style];const order=[];const get=id=>lib.find(x=>x.id===id||x.key===id);
   const maths=[];let eqN=0;const labels={};
   text=text.replace(/\n?\$\$([^]+?)\$\$\n?|\$(?!\s)([^$\n]*?[^\s$])\$(?!\d)/g,(m,b,i)=>{maths.push({tex:(b??i).trim(),block:b!==undefined,raw:m});return'\u0001'+(maths.length-1)+'\u0001';});
@@ -933,6 +933,7 @@ function build(text){
     if(!x.skip){x.n=++eqN;if(lb)labels[lb[1].trim()]=x.n;}
     if(lb)x.id='eq-'+lb[1].trim().replace(/\W/g,'_');});
   let html=esc(text).replace(/\u0001(\d+)\u0001/g,(m,n)=>{const x=maths[n];
+    if(opt&&opt.docx)return'\u0002'+(x.block?'b':'i')+':'+(x.block&&!x.skip?x.n:'')+':'+encodeURIComponent(x.tex)+'\u0003';
     if(!window.katex)return esc(x.raw);
     try{
       if(!x.block)return kx(x.tex,{throwOnError:false});
@@ -1452,9 +1453,118 @@ $('#bkLoad').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
   }catch(err){toast('Geri yüklenemedi: '+err.message);}};
 function htmlDoc(){const t=tpl;
   return`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Metin</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"><style>@page{size:A4;margin:${t.mt}cm ${t.mr}cm ${t.mb}cm ${t.ml}cm}body{${tcss(t)}}.refs{margin-top:1.5em}.refs p{margin:0 0 .5em;padding-left:1.25cm;text-indent:-1.25cm}.eq{display:flex;align-items:center;margin:.6em 0}.eqc{flex:1}.eqn{min-width:3em;text-align:right}</style></head><body>${renderPrev($('#doc').value)}</body></html>`;}
+/* ---------- Word (.docx) dışa aktarma ---------- */
+/* Biçimli HTML'in küçük alt kümesini (br, i, b, sup, a + formül işaretçileri) Word paragraflarına çevirir.
+   Formüller Word formülü değil, LaTeX kaynağı olarak yazılır (Cambria Math); atıflar ve kaynakça düz metindir. */
+/* LaTeX → okunur Unicode (Word formülü değil): üs/alt indis, Yunan harfleri, kesir, kök, integral, toplam */
+const TEXSYM={alpha:'α',beta:'β',gamma:'γ',delta:'δ',epsilon:'ε',varepsilon:'ε',zeta:'ζ',eta:'η',theta:'θ',iota:'ι',kappa:'κ',lambda:'λ',mu:'μ',nu:'ν',xi:'ξ',pi:'π',rho:'ρ',sigma:'σ',tau:'τ',upsilon:'υ',phi:'φ',varphi:'φ',chi:'χ',psi:'ψ',omega:'ω',Gamma:'Γ',Delta:'Δ',Theta:'Θ',Lambda:'Λ',Xi:'Ξ',Pi:'Π',Sigma:'Σ',Phi:'Φ',Psi:'Ψ',Omega:'Ω',int:'∫',iint:'∬',oint:'∮',sum:'∑',prod:'∏',infty:'∞',partial:'∂',nabla:'∇',cdot:'·',times:'×',div:'÷',pm:'±',mp:'∓',leq:'≤',le:'≤',geq:'≥',ge:'≥',neq:'≠',ne:'≠',approx:'≈',equiv:'≡',sim:'∼',propto:'∝',in:'∈',notin:'∉',subset:'⊂',subseteq:'⊆',cup:'∪',cap:'∩',forall:'∀',exists:'∃',to:'→',rightarrow:'→',leftarrow:'←',Rightarrow:'⇒',Leftrightarrow:'⇔',ldots:'…',cdots:'⋯',dots:'…',sqrt:'√',degree:'°',prime:'′',',':' ',';':' ','!':'','quad':'  ','qquad':'    ',' ':' ',left:'',right:'',displaystyle:'',mathrm:'',mathbf:'',mathit:'',text:'',lbrace:'{',rbrace:'}','{':'{','}':'}'};
+function texRuns(tex){
+  const out=[];let i=0;
+  const grp=()=>{ /* {…} ya da tek karakter */
+    if(tex[i]==='{'){let d=0,j=i;for(;j<tex.length;j++){if(tex[j]==='{')d++;else if(tex[j]==='}'&&--d===0)break;}const g=tex.slice(i+1,j);i=j+1;return g;}
+    if(tex[i]==='\\'){const m=tex.slice(i).match(/^\\([A-Za-z]+|.)/);i+=m[0].length;return m[0];}
+    return tex[i++]||'';};
+  const push=(t,m)=>{if(t)out.push({t,m});};
+  while(i<tex.length){
+    const c=tex[i];
+    if(c==='\\'){
+      const m=tex.slice(i).match(/^\\([A-Za-z]+|.)/);const name=m[1];i+=m[0].length;
+      if(name==='frac'||name==='dfrac'){const a=grp(),b=grp();const A=texRuns(a),B=texRuns(b);const wrap=r=>r.length>1||r.some(x=>x.m)||!/^[\p{L}\p{N}.]+$/u.test(r.map(x=>x.t).join(''))?[{t:'('},...r,{t:')'}]:r;push('',0);out.push(...wrap(A),{t:'/'},...wrap(B));}
+      else if(name==='sqrt'){const a=grp();out.push({t:'√('},...texRuns(a),{t:')'});}
+      else if(name in TEXSYM)push(TEXSYM[name]);
+      else if(/^(sin|cos|tan|log|ln|exp|lim|max|min|det)$/.test(name))push(name);
+      else push(name.length===1?name:'');
+    }
+    else if(c==='^'||c==='_'){i++;const g=grp();out.push(...texRuns(g).map(r=>({...r,m:r.m||(c==='^'?'sup':'sub')})));}
+    else if(c==='{'||c==='}'){i++;}
+    else{push(c);i++;}
+  }
+  /* bitişik aynı türden parçaları birleştir */
+  const merged=[];for(const r of out){const l=merged[merged.length-1];if(l&&l.m===r.m)l.t+=r.t;else merged.push({...r});}
+  return merged;
+}
+const xe=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+const un=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;|&#x27;/g,"'").replace(/&amp;/g,'&');
+function htmlRuns(html){   /* → [{t,i,b,sup,tex,inline}] ; '\n' satır sonu */
+  const out=[];let i=0,b=0,sup=0;
+  const re=/<(\/?)(i|em|b|strong|sup)\b[^>]*>|<br\s*\/?>|<\/?a\b[^>]*>|<[^>]+>|\u0002([ib]):(\d*):([^\u0003]*)\u0003/g;let last=0,m;
+  const push=t=>{if(t)out.push({t:un(t),i:i>0,b:b>0,sup:sup>0});};
+  while((m=re.exec(html))){
+    push(html.slice(last,m.index));last=re.lastIndex;
+    if(m[3]){out.push({tex:decodeURIComponent(m[5]),block:m[3]==='b',n:m[4]});continue;}
+    if(m[0].startsWith('<br')){out.push({t:'\n'});continue;}
+    const tag=m[2],close=m[1]==='/';
+    if(tag==='i'||tag==='em')i+=close?-1:1;else if(tag==='b'||tag==='strong')b+=close?-1:1;else if(tag==='sup')sup+=close?-1:1;
+  }
+  push(html.slice(last));return out;
+}
+const rPr=(r,t)=>`<w:rPr>${r.tex!==undefined||r.mth?'<w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math" w:cs="Cambria Math"/>':''}${r.b?'<w:b/>':''}${r.i?'<w:i/>':''}${r.sup?'<w:vertAlign w:val="superscript"/>':''}${r.sub?'<w:vertAlign w:val="subscript"/>':''}</w:rPr>`;
+const wr=(txt,r)=>`<w:r>${rPr(r)}<w:t xml:space="preserve">${xe(txt)}</w:t></w:r>`;
+function docxParts(t,text,styleKey){
+  const old=style;if(styleKey)style=styleKey;
+  try{
+  notes=[];const S0=S[style];const {html,order}=build(text,{docx:true});
+  const cm=x=>Math.round((parseFloat(String(x).replace(',','.'))||0)*567);
+  const lh=Math.round((parseFloat(String(t.lh).replace(',','.'))||1.5)*240),sz=Math.round((parseFloat(String(t.size).replace(',','.'))||12)*2);
+  const fi=cm(t.indent||0),textW=11906-cm(t.ml)-cm(t.mr);
+  const jc=t.just?'both':'left';
+  const pPr=(extra='',o={})=>`<w:pPr>${o.keep?'<w:keepNext/>':''}${o.tabs||''}<w:spacing w:before="0" w:after="${o.after??0}" w:line="${lh}" w:lineRule="auto"/>${o.ind||''}<w:jc w:val="${o.jc||jc}"/>${extra}</w:pPr>`;
+  const body=[];
+  /* kapak */
+  if(t.tp){const c=(txt,o={})=>txt?`<w:p>${pPr('',{jc:'center',after:o.after??240})}${wr(txt,{b:o.b})}</w:p>`:'';
+    body.push(c(t.uni,{b:1}),c(t.inst,{b:1,after:1800}),c(t.ttl,{b:1,after:1200}),c(t.kind,{after:1200}),c(t.auth,{b:1,after:120}),t.adv?c('Danışman: '+t.adv,{after:1200}):'',c(t.year));
+    body.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');}
+  /* gövde: satır satır */
+  const runs=htmlRuns(html);const fnIds=new Set();
+  const runXml=r=>{
+    if(r.tex!==undefined)return texRuns(r.tex).map(x=>wr(x.t,{mth:1,i:true,sup:x.m==='sup',sub:x.m==='sub'})).join('');
+    if(r.sup&&S0.foot&&/^\d+$/.test(r.t)){fnIds.add(+r.t);return `<w:r><w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr><w:footnoteReference w:id="${+r.t}"/></w:r>`;}
+    return wr(r.t,r);};
+  let line=[];const flush=()=>{if(!line.length)return;
+    const eq=line.length===1&&line[0].tex!==undefined&&line[0].block?line[0]:null;
+    if(eq)body.push(`<w:p>${pPr('',{jc:'left',tabs:`<w:tabs><w:tab w:val="center" w:pos="${Math.round(textW/2)}"/><w:tab w:val="right" w:pos="${textW}"/></w:tabs>`,after:120})}<w:r><w:tab/></w:r>${runXml(eq)}<w:r><w:tab/></w:r>${eq.n?wr('('+eq.n+')',{}):''}</w:p>`);
+    else body.push(`<w:p>${pPr('',{ind:fi?`<w:ind w:firstLine="${fi}"/>`:''})}${line.map(runXml).join('')}</w:p>`);
+    line=[];};
+  for(const r of runs){
+    if(r.t==='\n'){flush();continue;}
+    if(r.t&&r.t.includes('\n')){r.t.split('\n').forEach((part,k,a)=>{if(part)line.push({...r,t:part});if(k<a.length-1)flush();});continue;}
+    if(r.tex!==undefined&&r.block){flush();line=[r];flush();continue;}
+    line.push(r);}
+  flush();
+  /* kaynakça */
+  const used=order.map(id=>lib.find(x=>x.id===id)).filter(Boolean);
+  const refs=S0.ord==='alpha'?used.slice().sort(byAlpha):used;
+  if(refs.length){
+    body.push(`<w:p>${pPr('',{keep:1,after:120,jc:'left'})}${wr('Kaynakça',{b:1})}</w:p>`);
+    refs.forEach((w,k)=>{const h=(S0.ord==='seq'?'['+(k+1)+'] ':'')+S0.ref(w);
+      body.push(`<w:p>${pPr('',{ind:`<w:ind w:left="${cm(1.25)}" w:hanging="${cm(1.25)}"/>`,after:120,jc:'left'})}${htmlRuns(h).map(runXml).join('')}</w:p>`);});}
+  const ns='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  const sect=`<w:sectPr>${t.pno?'<w:footerReference w:type="default" r:id="rIdF"/>':''}<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${cm(t.mt)}" w:right="${cm(t.mr)}" w:bottom="${cm(t.mb)}" w:left="${cm(t.ml)}" w:header="708" w:footer="567" w:gutter="0"/></w:sectPr>`;
+  const parts={};
+  parts['[Content_Types].xml']=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>${S0.foot?'<Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/>':''}${t.pno?'<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>':''}</Types>`;
+  parts['_rels/.rels']=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+  parts['word/_rels/document.xml.rels']=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdT" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>${S0.foot?'<Relationship Id="rIdN" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/>':''}${t.pno?'<Relationship Id="rIdF" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>':''}</Relationships>`;
+  parts['word/document.xml']=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${ns}><w:body>${body.join('')}${sect}</w:body></w:document>`;
+  const font=xe(t.font||'Times New Roman');
+  parts['word/styles.xml']=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ${ns}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:cs="${font}" w:eastAsia="${font}"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/><w:lang w:val="tr-TR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="${lh}" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="character" w:styleId="FootnoteReference"><w:name w:val="footnote reference"/><w:rPr><w:vertAlign w:val="superscript"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="FootnoteText"><w:name w:val="footnote text"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:line="240" w:lineRule="auto"/></w:pPr><w:rPr><w:sz w:val="${Math.max(16,sz-4)}"/></w:rPr></w:style></w:styles>`;
+  parts['word/settings.xml']=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings ${ns}>${S0.foot?'<w:footnotePr><w:footnote w:id="-1"/><w:footnote w:id="0"/></w:footnotePr>':''}</w:settings>`;
+  if(S0.foot){
+    const fn=notes.map((id,k)=>{const w=lib.find(x=>x.id===id);return `<w:footnote w:id="${k+1}"><w:p><w:pPr><w:pStyle w:val="FootnoteText"/></w:pPr><w:r><w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr><w:footnoteRef/></w:r>${wr(' ',{})}${htmlRuns(w?S0.note(w):'').map(runXml).join('')}</w:p></w:footnote>`;}).join('');
+    parts['word/footnotes.xml']=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:footnotes ${ns}><w:footnote w:type="separator" w:id="-1"><w:p><w:r><w:separator/></w:r></w:p></w:footnote><w:footnote w:type="continuationSeparator" w:id="0"><w:p><w:r><w:continuationSeparator/></w:r></w:p></w:footnote>${fn}</w:footnotes>`;}
+  if(t.pno)parts['word/footer1.xml']=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ${ns}><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>`;
+  return parts;
+  }finally{style=old;}
+}
+async function docxBlob(){
+  if(!window.JSZip)await loadScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js','sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG');
+  const z=new JSZip(),p=docxParts(tpl,$('#doc').value);
+  Object.entries(p).forEach(([k,v])=>z.file(k,v,{createFolders:false}));   /* Word klasör girdisi istemez */
+  return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',compression:'DEFLATE'});
+}
 $('#dlSel').onchange=e=>{const v=e.target.value;e.target.value='';
   if(v==='txt'){dl('metin.txt',$('#doc').value,'text/plain;charset=utf-8');toast('Ham metin indirildi ✓ (atıflar {{anahtar}} biçiminde kalır)');}
   else if(v==='html'){dl('metin.html',htmlDoc(),'text/html;charset=utf-8');toast('Biçimli metin indirildi ✓ Formüller Word\'de görünmeyebilir; formül gerekiyorsa PDF\'i kullan.');}
+  else if(v==='docx'){docxBlob().then(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='metin.docx';a.click();toast('Word dosyası indirildi ✓ Atıflar ve kaynakça düz metindir; formüller LaTeX kaynağı olarak yazılır. İSNAD dipnotları gerçek Word dipnotudur.');}).catch(e=>toast('Word dosyası oluşturulamadı: '+e.message+' (JSZip için internet gerekir)'));}
   else if(v==='all')backupAll();};
 showBk();
 $('#akey').value=LS.getItem('akey')||'';$('#akey').onchange=e=>LS.setItem('akey',e.target.value.trim());
