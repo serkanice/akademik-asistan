@@ -34,5 +34,10 @@ kontrol('og:title, og:description, og:type var', ['og:title', 'og:description', 
 kontrol('İlk ekranda tek cümlelik vaat başlığı var', /<h2[^>]*>Yazarken makale bul/.test(h));
 kontrol('Gizlilik ifadesi mutlak değil ("tam gizlilik" yok)', !/tam gizlilik|hiçbir şey dışarı çıkmaz|sunucuya gitmez/i.test(govde));
 
+// 4) Mobil: Yaz/Önizleme geçişi
+kontrol('Mobil Yaz/Önizleme düğmeleri aria-pressed taşır', /id="paneW" aria-pressed="true"/.test(h) && /id="panePrev" aria-pressed="false"/.test(h));
+kontrol('Mobilde yalnızca seçili bölme görünür (CSS)', /\.grid\[data-pane=write\] \.prev\{display:none\}/.test(h) && /\.grid\[data-pane=prev\] #doc\{display:none\}/.test(h));
+kontrol('Masaüstünde geçiş düğmeleri gizli', /\.seg\{display:none\}/.test(h));
+
 console.log(hata ? `\n${hata} sınama BAŞARISIZ` : '\nTüm erişilebilirlik sınamaları geçti');
 process.exit(hata ? 1 : 0);
