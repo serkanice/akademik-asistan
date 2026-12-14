@@ -33,7 +33,7 @@
 
 **1. Doğrudan tarayıcıda:** GitHub Pages adresini aç (depo ayarlarından etkinleştirilir). İlk açılışta **📘 Örnek projeyi yükle** düğmesiyle hazır bir metin, üç kaynak ve bir formül görebilirsin.
 
-**2. Kendi bilgisayarında (önerilen, tam gizlilik):**
+**2. Kendi bilgisayarında (yerel modelle kullanmak için önerilir; metnin cihazından çıkmaz):**
 
 ```bash
 git clone https://github.com/serkanice/akademik-asistan.git
@@ -64,7 +64,16 @@ Metnin, kaynakların, koleksiyonların ve ayarların **yalnızca bu tarayıcıda
 
 ## Gizlilik ve güvenlik
 
-- Sunucu yok: metnin ve kütüphanen yalnızca tarayıcında durur.
+- **Sunucu yok, veri toplama yok:** metnin ve kütüphanen yalnızca tarayıcında durur; geliştirici hiçbir şey görmez. Ama sayfa tamamen "dışarı hiç bağlanmaz" değildir:
+
+| Ne zaman | Ne gider | Kime |
+|---|---|---|
+| Sayfa açılırken | Yazı/formül ve dosya okuma kütüphanelerinin indirilmesi (IP adresin görünür) | jsDelivr (CDN) |
+| Makale ararken | Arama sözcükleri (+ varsa OpenAlex anahtarın) | OpenAlex |
+| Yapay zeka açıksa | PDF metni, sorular, cümleler | Seçtiğin sağlayıcı ya da kendi yerel modelin |
+
+  Yayımlanmamış makale, etik kurul/katılımcı verisi ve hakem metnini bulut sağlayıcıya gönderme. Aynı bilgi uygulamada **Ayarlar → Verilerim nereye gidiyor?** altında da yazar.
+- **İçe aktarılan dosyalar güvenilmez sayılır:** `.bib/.ris/.json/.tex`, yedek dosyası ve OpenAlex verisi alan alan doğrulanır (kimlik, yıl, bağlantı vb.); `javascript:` bağlantıları ve HTML içeren alanlar temizlenir. Yine de tanımadığın birinden gelen bir yedek dosyasını açma.
 - İnternet sağlayıcısı seçersen PDF metni ve sorun **o şirketin sunucularına gönderilir**. Gizli metinler için yerel modeli kullan.
 - API anahtarları varsayılan olarak yalnızca açık sekmede tutulur; "hatırla" işaretlenirse tarayıcı deposuna yazılır. Anahtar yalnızca seçtiğin sağlayıcıya gönderilir. Paylaşılan bilgisayarlarda hatırlama.
 - OpenAlex anahtarsız kullanımda günlük kotayı aynı IP'yi paylaşanlarla bölüşür; ücretsiz [anahtar](https://openalex.org/settings/api) alıp Ayarlar → Makale arama bölümüne girebilirsin.
@@ -117,7 +126,7 @@ Free, open-source, single-file academic writing helper. No server, sign-up, or i
 
 ### Usage
 
-Open the GitHub Pages site, or run it locally for full privacy:
+Open the GitHub Pages site, or run it locally to keep text on your machine with a local model:
 
 ```bash
 git clone https://github.com/serkanice/akademik-asistan.git
@@ -135,7 +144,7 @@ Your text, library, collections and settings live **only in this browser** and a
 
 ### Privacy
 
-No backend. With a cloud provider, your PDF text and questions are sent to that provider; use a local model for confidential text. API keys are kept per-tab by default and only sent to the provider you choose.
+No backend and no data collection by the developer, but the page does make network requests: jsDelivr (library files; your IP is visible), OpenAlex (search terms, plus your key if set) and, if you enable AI, the provider you choose (or your local model). Imported files, backups and API data are validated field by field (ids, years, URLs). With a cloud provider, your PDF text and questions are sent to that provider; use a local model for confidential text. API keys are kept per-tab by default and only sent to the provider you choose.
 
 ### Limitations
 

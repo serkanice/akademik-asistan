@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net data:; img-src 'self' data: blob:; connect-src https: http:; worker-src blob: https://cdn.jsdelivr.net; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Akademik Asistan – Ücretsiz Literatür, Kütüphane ve Kaynakça</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" onload="render()"></script>
@@ -91,9 +92,11 @@ footer a{color:var(--mut)}
 </div></header>
 
 <main>
+<div class="warnbox" id="storeWarn" role="alert" style="display:none">⚠ Tarayıcı bu cihaza kaydetmiyor (gizli pencere ya da dolu depo olabilir). Sekmeyi kapatırsan yazdıkların kaybolur. <button class="b s" id="storeBk" type="button">Şimdi yedekle</button></div>
 
 <!-- ============ YAZ ============ -->
 <section id="write" class="view on">
+  <div class="warnbox" id="bkStrip" role="status" style="display:none"><span id="bkStripTxt"></span> <button class="b s" id="bkStripBtn" type="button">Yedekle</button></div>
   <div class="card guide" id="guide">
     <b>Nasıl kullanılır? 3 kolay adım</b>
     <ol>
@@ -251,7 +254,7 @@ footer a{color:var(--mut)}
           <option value="gemini">Google Gemini</option>
           <option value="openrouter">OpenRouter (çok sayıda model)</option>
         </optgroup>
-        <optgroup label="Kendi bilgisayarında (veri dışarı çıkmaz)">
+        <optgroup label="Kendi bilgisayarında (metnin cihazından çıkmaz)">
           <option value="llama">llama.cpp / Basalt (localhost:8080)</option>
           <option value="ollama">Ollama (localhost:11434)</option>
           <option value="lmstudio">LM Studio (localhost:1234)</option>
@@ -282,6 +285,14 @@ footer a{color:var(--mut)}
     <input type="password" id="akey" placeholder="OpenAlex API anahtarı" autocomplete="off" style="max-width:340px">
   </div>
 
+  <details class="card" id="flowCard"><summary><b>Verilerim nereye gidiyor?</b></summary>
+    <ul class="note" style="margin:8px 0 0 18px;line-height:1.55">
+      <li><b>Yazın ve kaynakların:</b> yalnızca bu tarayıcıda durur. Geliştirici hiçbir şey toplamaz, sunucu yoktur.</li>
+      <li><b>Sayfa açılırken:</b> formül (KaTeX) ve dosya okuma (pdf.js, JSZip) kütüphaneleri jsDelivr'den iner; jsDelivr IP adresini görür.</li>
+      <li><b>Makale ararken:</b> arama sözcükleri OpenAlex'e gider (OpenAlex anahtarı girdiysen onunla birlikte).</li>
+      <li><b>Yapay zeka açıksa:</b> seçtiğin sağlayıcıya (ya da kendi yerel modeline) PDF metni, sorular ve cümleler gider. Yayımlanmamış makale, etik kurul/katılımcı verisi veya hakem metnini bulut sağlayıcıya gönderme.</li>
+      <li><b>API anahtarların:</b> yalnızca bu tarayıcıda durur, yedek dosyasına girmez.</li>
+    </ul></details>
   <div class="card" id="dataCard">
     <h2>Verilerim ve yedek</h2>
     <div class="note" style="margin-bottom:8px">Metnin, kaynakların ve koleksiyonların <b>yalnızca bu tarayıcıda</b> saklanır; tarayıcı verilerini temizlersen ya da başka bir bilgisayara geçersen kaybolur. Arada bir yedek al.</div>
@@ -328,12 +339,52 @@ footer a{color:var(--mut)}
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const mem={};const LS={getItem:k=>{try{return localStorage.getItem(k)}catch{return mem[k]??null}},setItem:(k,v)=>{try{localStorage.setItem(k,v)}catch{mem[k]=v}}};
+const mem={};const LS={getItem:k=>{try{return localStorage.getItem(k)}catch{return mem[k]??null}},setItem:(k,v)=>{try{localStorage.setItem(k,v)}catch{mem[k]=v;LS.failed=true;try{showStoreWarn()}catch{}}}};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let lib=JSON.parse(LS.getItem('lib')||'[]');
+/* ---------- girdi doğrulama ----------
+   Dışarıdan gelen her kayıt (dosya, OpenAlex, yedek, yapay zeka, tarayıcı deposu) cleanWork'ten geçer.
+   Amaç: HTML/JS içeren kimlik, yıl, bağlantı gibi alanların sayfaya sızmasını engellemek. */
+const SAFE_ID=/^[\w.:+\/-]{1,80}$/;
+const sstr=(v,n=2000)=>v==null||typeof v==='object'?'':String(v).slice(0,n);
+const safeUrl=u=>{u=sstr(u,1000).trim();return /^https?:\/\/[^\s<>"'`]+$/i.test(u)?u:'';};
+const safeYear=y=>{const m=sstr(y,40).match(/\d{4}/);return m?m[0]:'';};
+const strList=(a,n=300,len=200)=>Array.isArray(a)?a.slice(0,n).map(x=>sstr(x,len).trim()).filter(Boolean):[];
+function h5(t){let h=5381;for(const c of t)h=((h<<5)+h+c.charCodeAt(0))|0;return Math.abs(h).toString(36);}
+function cleanWork(w){
+  if(!w||typeof w!=='object'||Array.isArray(w))return null;
+  const title=sstr(w.title,1000).replace(/<[^>]+>/g,'').trim();
+  const authors=strList(w.authors);
+  const o={title,authors,year:safeYear(w.year),journal:sstr(w.journal,500),volume:sstr(w.volume,40),issue:sstr(w.issue,40),pages:sstr(w.pages,60),
+    doi:(d=>/^10\.[^\s<>"'`]+$/.test(d)?d:'')(sstr(w.doi,200).trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i,'')),
+    url:safeUrl(w.url),oaUrl:safeUrl(w.oaUrl),oa:w.oa===true,
+    cited:Number.isFinite(+w.cited)?Math.max(0,Math.floor(+w.cited)):0,abs:sstr(w.abs,6000),type:sstr(w.type,40)};
+  o.id=SAFE_ID.test(sstr(w.id,100))?sstr(w.id,100):'X'+h5(title+authors.join('|')+o.year);
+  if(typeof w.key==='string'&&SAFE_ID.test(w.key))o.key=w.key;
+  if(['article','book','chapter','thesis','other'].includes(w.ctype))o.ctype=w.ctype;
+  for(const k of['publisher','place','edition','thesisType'])if(w[k]!=null&&w[k]!=='')o[k]=sstr(w[k],300);
+  if(Array.isArray(w.editors))o.editors=strList(w.editors,100);
+  if(w.raw!=null){o.raw=sstr(w.raw,4000);o.structured=!!w.structured;}
+  if(w.rawTex!=null)o.rawTex=sstr(w.rawTex,4000);
+  o.cols=strList(w.cols,100,80).filter(x=>SAFE_ID.test(x));
+  if(Array.isArray(w.colNames))o.colNames=strList(w.colNames,100,60);
+  return o;
+}
+const cleanCols=a=>(Array.isArray(a)?a:[]).filter(c=>c&&typeof c==='object'&&SAFE_ID.test(sstr(c.id,100))).map(c=>({id:sstr(c.id,100),name:sstr(c.name,60)}));
+const TPL_NUM=/^\d{1,2}([.,]\d{1,2})?$/;
+function cleanTpl(o,base){const t={...base};if(!o||typeof o!=='object')return t;
+  for(const k of Object.keys(base)){if(!(k in o))continue;const v=o[k],d=base[k];
+    if(typeof d==='boolean')t[k]=!!v;
+    else if(['size','lh','indent','mt','mb','ml','mr'].includes(k)){const x=sstr(v,10).trim();if(TPL_NUM.test(x))t[k]=x;}
+    else if(k==='font'){const x=sstr(v,60).trim();if(/^[\p{L}\p{N} ._-]{1,60}$/u.test(x))t[k]=x;}
+    else t[k]=sstr(v,200);}
+  return t;}
+const loadWarn=[];
+function loadJSON(k,fb){const raw=LS.getItem(k);if(raw==null||raw==='')return fb;
+  try{const v=JSON.parse(raw);return v==null?fb:v;}catch{LS.setItem(k+'.bak',raw);loadWarn.push(k);return fb;}}
+const _lib0=loadJSON('lib',[]);let lib=(Array.isArray(_lib0)?_lib0:[]).map(cleanWork).filter(Boolean);
 /* koleksiyonlar: konu/ilgi bazlı gruplar; bir kaynak birden fazla koleksiyonda olabilir (w.cols = kimlik dizisi) */
-let cols=JSON.parse(LS.getItem('cols')||'[]'),activeCol=LS.getItem('activeCol')||'all',colEdit=null;
+let cols=cleanCols(loadJSON('cols',[])),activeCol=LS.getItem('activeCol')||'all',colEdit=null;
 if(activeCol!=='all'&&activeCol!=='none'&&!cols.some(c=>c.id===activeCol))activeCol='all';
 const colName=id=>(cols.find(c=>c.id===id)||{}).name;
 const isCustom=()=>cols.some(c=>c.id===activeCol);
@@ -372,7 +423,7 @@ function abstractOf(inv){
 }
 function norm(w){
   const loc=w.primary_location||{},src=loc.source||{},bi=w.biblio||{};
-  return{
+  return cleanWork({
     id:w.id.split('/').pop(),
     title:(w.title||w.display_name||'').replace(/<[^>]+>/g,''),
     authors:(w.authorships||[]).map(a=>a.author.display_name).filter(Boolean),
@@ -387,7 +438,7 @@ function norm(w){
     cited:w.cited_by_count||0,
     abs:abstractOf(w.abstract_inverted_index),
     type:w.type||''
-  };
+  });
 }
 const OA_LIMIT='OpenAlex şu an yanıt vermiyor ya da günlük ücretsiz sınırı doldu. Yazmaya, kaynaklarına ve atıflara devam edebilirsin.';
 async function oaFetch(u){
@@ -669,7 +720,7 @@ async function structureRaw(){
     const c=await llm({system:'Yalnızca istenen JSON dizisini döndür.',user:prompt,maxTokens:8000,temperature:0});
     const m=c.match(/\[[^]*\]/);if(!m)throw new Error('model JSON dizisi döndürmedi');
     for(const r of JSON.parse(m[0])){const w=chunk[r.i];if(!w||!r.title)continue;
-      Object.assign(w,{ctype:['article','book','chapter','thesis'].includes(r.type)?r.type:'other',authors:(r.authors||[]).filter(Boolean),title:r.title,journal:r.journal||'',year:String(r.year||w.year||''),volume:String(r.volume||''),issue:String(r.issue||''),pages:String(r.pages||w.pages||'').replace(/\s*(--|-)\s*/,'–'),doi:r.doi||w.doi,publisher:r.publisher||'',structured:true});done++;}
+      Object.assign(w,{ctype:['article','book','chapter','thesis'].includes(r.type)?r.type:'other',authors:(r.authors||[]).filter(Boolean),title:r.title,journal:r.journal||'',year:String(r.year||w.year||''),volume:String(r.volume||''),issue:String(r.issue||''),pages:String(r.pages||w.pages||'').replace(/\s*(--|-)\s*/,'–'),doi:r.doi||w.doi,publisher:r.publisher||'',structured:true});Object.assign(w,cleanWork(w)||{});done++;}
   }
   save();return done;
 }
@@ -687,6 +738,7 @@ function importText(name,text,target){
     else items=parseCsl(j);
   }else if(n.endsWith('.ris')||/^\s*TY\s{1,2}-/m.test(text))items=parseRis(text);
   else items=parseBib(text);
+  items=items.map(cleanWork).filter(Boolean);
   let add=0,dup=0,tid=typeof target==='string'?target:null;
   for(const w of items){
     if(!w.title)continue;
@@ -914,7 +966,7 @@ function showPreset(first){
   $('#aiFields').style.display=P.none?'none':'';
   $('#anote').innerHTML=P.none?'Yapay zeka kapalı. Arama, kaynaklar, atıf ve kaynakça yapay zeka olmadan da çalışır; yapay zeka daha isabetli kaynak önerisi, PDF soru-cevap ve şablon kuralı okuma için gerekir.':P.custom?'OpenAI uyumlu herhangi bir uç nokta (…/v1). Adres internetteyse metnin o sunucuya gönderileceğini unutma.':P.cloud
     ?`⚠ Bu seçenekte PDF metni ve soruların <b>seçtiğin şirketin sunucularına gönderilir</b>. Gizli/yayımlanmamış metinler için yerel modeli tercih et. API anahtarın yalnızca bu tarayıcıda durur ve sadece bu sağlayıcıya gönderilir.${P.link?` <a href="${P.link}" target="_blank" rel="noopener">Anahtar al</a>`:''}`
-    :`Her şey kendi bilgisayarında kalır.${P.cors?(P.ollama?' Ollama için tarayıcı erişimine izin ver: <code>OLLAMA_ORIGINS=* ollama serve</code>':' Sunucu CORS izni vermiyorsa bu klasördeki <code>python3 serve.py</code> ile aç ve “serve.py üzerinden” seçeneğini kullan.'):' Bu seçenek yalnızca <code>python3 serve.py</code> ile açılan <b>http://localhost:8765</b> adresinde çalışır.'}`;
+    :`Metnin ve soruların bilgisayarından çıkmaz (sayfanın formül ve dosya kütüphaneleri yine internetten yüklenir).${P.cors?(P.ollama?' Ollama için tarayıcı erişimine izin ver: <code>OLLAMA_ORIGINS=* ollama serve</code>':' Sunucu CORS izni vermiyorsa bu klasördeki <code>python3 serve.py</code> ile aç ve “serve.py üzerinden” seçeneğini kullan.'):' Bu seçenek yalnızca <code>python3 serve.py</code> ile açılan <b>http://localhost:8765</b> adresinde çalışır.'}`;
 }
 function refreshAI(){
   $('#suggAI').checked=aiOn();
@@ -1099,10 +1151,10 @@ $('#suggBtn').onclick=suggest;
 
 /* ---------- şablon ---------- */
 const TPL0={font:'Times New Roman',size:'12',lh:'1.5',indent:'1.25',mt:'3',mb:'3',ml:'3.5',mr:'2.5',just:true,pno:true,tp:false,uni:'',inst:'',ttl:'',kind:'',auth:'',adv:'',year:''};
-let tpl=Object.assign({},TPL0,JSON.parse(LS.getItem('tpl')||'{}'));
+let tpl=cleanTpl(loadJSON('tpl',{}),TPL0);
 document.querySelectorAll('#tpl [data-k]').forEach(el=>{
   const k=el.dataset.k;if(el.type==='checkbox')el.checked=!!tpl[k];else el.value=tpl[k];
-  el.onchange=()=>{tpl[k]=el.type==='checkbox'?el.checked:el.value;LS.setItem('tpl',JSON.stringify(tpl));applyTpl();};
+  el.onchange=()=>{tpl[k]=el.type==='checkbox'?el.checked:el.value;tpl=cleanTpl(tpl,TPL0);if(el.type!=='checkbox'&&el.value!==tpl[k])el.value=tpl[k];LS.setItem('tpl',JSON.stringify(tpl));applyTpl();};
 });
 const tcss=(t,print)=>`font-family:'${t.font}',serif;font-size:${t.size}pt;line-height:${(parseFloat(String(t.lh).replace(',','.'))||1.5)*1.15};${t.just?'text-align:justify;':''}`;
 function applyTpl(){const pv=$('#prev');pv.style.cssText=tcss(tpl);}
@@ -1282,17 +1334,31 @@ $('#sampleBtn').onclick=loadSample;
 const colNamesOf=w=>(w.cols||[]).map(colName).filter(Boolean);
 function projectObj(){return{app:'akademik-asistan',v:1,date:new Date().toISOString(),doc:$('#doc').value,style,tpl,
   cols:cols.map(c=>c.name),lib:lib.map(w=>({...w,cols:undefined,colNames:colNamesOf(w)}))};}
-function showBk(){const d=LS.getItem('lastBackup');$('#bkInfo').textContent=d?'Son yedek: '+new Date(d).toLocaleString('tr'):'Henüz yedek almadın.';}
+function showBk(){const d=LS.getItem('lastBackup');$('#bkInfo').textContent=d?'Son yedek: '+new Date(d).toLocaleString('tr'):'Henüz yedek almadın.';updateBkStrip();}
+function showStoreWarn(){const e=$('#storeWarn');if(e)e.style.display='';}
+function updateBkStrip(){
+  const el=$('#bkStrip');if(!el)return;
+  const has=($('#doc').value.length>200)||lib.length>0;
+  const d=LS.getItem('lastBackup'),days=d?Math.floor((Date.now()-new Date(d))/864e5):null;
+  let msg='';
+  if(has&&days===null)msg='Henüz yedek almadın. Yazın ve kaynakların yalnızca bu tarayıcıda duruyor; tarayıcı verisi silinirse kaybolur.';
+  else if(has&&days>=7)msg='Son yedeğin '+days+' gün önce. Yeni bir yedek almanı öneririm.';
+  el.style.display=msg?'':'none';$('#bkStripTxt').textContent=msg;
+}
+$('#storeBk').onclick=()=>backupAll();$('#bkStripBtn').onclick=()=>backupAll();
+let bsT;$('#doc').addEventListener('input',()=>{clearTimeout(bsT);bsT=setTimeout(updateBkStrip,1500);});
+if(LS.failed)showStoreWarn();
+if(loadWarn.length)setTimeout(()=>toast('Kayıtlı '+loadWarn.join(', ')+' verisi okunamadı; eski hâli ".bak" olarak ayrıca saklandı.'),400);
 function backupAll(){dl('akademik-asistan-yedek-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(projectObj(),null,1),'application/json');
   LS.setItem('lastBackup',new Date().toISOString());showBk();toast('Yedek indirildi ✓');}
 function restoreProject(o){
   if(!o||o.app!=='akademik-asistan'||!Array.isArray(o.lib))throw new Error('Bu dosya bir Akademik Asistan yedeği değil');
-  cols=[];(o.cols||[]).forEach(n=>newCol(n));
-  lib=o.lib.map(w=>{const nm=w.colNames||[];delete w.colNames;w.cols=[];nm.forEach(n=>addToCol(w,newCol(n).id));return w;});
+  cols=[];strList(o.cols,100,60).forEach(n=>newCol(n));
+  lib=o.lib.map(cleanWork).filter(Boolean).map(w=>{const nm=w.colNames||[];delete w.colNames;w.cols=[];nm.forEach(n=>addToCol(w,newCol(n).id));return w;});
   activeCol='all';
-  $('#doc').value=o.doc||'';LS.setItem('doc',$('#doc').value);
+  $('#doc').value=sstr(o.doc,2000000);LS.setItem('doc',$('#doc').value);
   if(o.style&&S[o.style]){style=o.style;$('#style').value=style;LS.setItem('style',style);}
-  if(o.tpl&&typeof o.tpl==='object'){tpl=Object.assign({},TPL0,o.tpl);LS.setItem('tpl',JSON.stringify(tpl));
+  if(o.tpl&&typeof o.tpl==='object'){tpl=cleanTpl(o.tpl,TPL0);LS.setItem('tpl',JSON.stringify(tpl));
     document.querySelectorAll('#tpl [data-k]').forEach(el=>{const k=el.dataset.k;if(el.type==='checkbox')el.checked=!!tpl[k];else el.value=tpl[k]??'';});}
   save();render();applyTpl();
 }

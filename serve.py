@@ -6,13 +6,24 @@ UP = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 8765
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
+    def _deny(self, why):
+        b = why.encode(); self.send_response(403); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+    def _allowed(self):
+        """DNS-rebinding ve başka sitelerin yerel modele istek atmasına karşı: yalnızca bu adres(ler)den gelen istekler."""
+        ok_hosts = {f"localhost:{PORT}", f"127.0.0.1:{PORT}"}
+        if (self.headers.get("Host") or "").lower() not in ok_hosts: return False
+        o = self.headers.get("Origin")
+        return o is None or o.lower() in {f"http://{h}" for h in ok_hosts}
     def do_GET(self):
+        if not self._allowed(): return self._deny("izin yok")
         if self.path.startswith("/v1"): return self.proxy()
         b = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html"), "rb").read()
         self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
     do_POST = proxy = lambda self: self._proxy()
     def _proxy(self):
+        if not self._allowed(): return self._deny("izin yok")
+        if not self.path.startswith("/v1/"): return self._deny("yalnızca /v1/ yolu aktarılır")
         n = int(self.headers.get("Content-Length") or 0)
         req = urllib.request.Request(f"http://127.0.0.1:{UP}{self.path}", data=self.rfile.read(n) if n else None,
                                      method=self.command, headers={"Content-Type": "application/json"})
