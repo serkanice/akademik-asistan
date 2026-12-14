@@ -1,27 +1,29 @@
 # Sürüm notları / Changelog
 
-## Yayınlanmamış: mobil düzen
+## v0.1.1-beta (2026-12-14)
+
+### Mobil düzen
 - Dar ekranlarda (≤860 px) Yaz ve Önizleme alt alta değil, **✍️ Yaz / 👁 Önizleme** geçişiyle tek bölme olarak gösterilir; masaüstü düzeni değişmedi.
 
-## Yayınlanmış: Word (.docx) dışa aktarma
+### Word (.docx) dışa aktarma
 - **⬇ İndir → Word (.docx):** Yazı, Şablon sekmesindeki yazı tipi, punto, satır aralığı, kenar boşlukları, iki yana yaslama, sayfa numarası ve kapak sayfasıyla Word dosyası olur. LibreOffice ve Word'de açılır.
 - **İSNAD dipnotları gerçek Word dipnotudur** (sayfa altında, numaralı). Kaynakça asılı girintili.
 - **Denklemler** numaralı satırlar olarak gelir; LaTeX okunur Unicode'a çevrilir (üs, alt indis, Yunan harfleri, kesir, kök, integral, toplam). Düzenlenebilir Word formülü (OMML) değildir.
 - Atıf ve kaynakça düz metindir; Word'de stil değiştirince güncellenmez.
 - Sınamalar: `tests/docx.test.mjs` (paket yapısı, kaçışlar, dipnotlar, denklem numaraları) CI'da çalışır; çıktılar ayrıca LibreOffice ile PDF'e çevrilip gözle denendi.
 
-## Yayınlanmış: erişilebilirlik ve açılış
+### Erişilebilirlik ve açılış
 - **Erişilebilirlik:** Tüm giriş alanlarına ekran okuyucu adı verildi; "İçeriğe geç" bağlantısı, gezinmede `aria-current`, görünür klavye odak halkası (≥3:1) ve daha koyu ikincil metin rengi (≥5,9:1). Bölüm değişince odak yeni bölümün başlığına gidiyor.
 - **Açılış:** Sayfa başlığı ve açıklaması, paylaşım önizlemesi (Open Graph) ve ilk ekranda tek cümlelik vaat. Gizlilik ifadesi doğru: yazılar tarayıcıda kalır, arama terimleri OpenAlex'e, yapay zeka açıksa ilgili metin seçilen sağlayıcıya gider.
 - Statik denetimler `tests/erisim.test.mjs` içinde, CI'da çalışır.
 
-## Yayınlanmış: atıf doğruluğu
+### Atıf doğruluğu
 - **Yazar adları:** "Ludwig van Beethoven" artık APA'da "van Beethoven, L.", Chicago/MLA'da "Beethoven, Ludwig van"; "Jean-Paul Sartre" → "J.-P."; "Smith, Jr., John" → "Smith, J., Jr."; "Vincent Van Gogh" soyadın parçası sayılır. Atıf anahtarı önek olmadan soyadla üretilir.
 - **Boş alanlar:** Yazarsız kaynaklar başlıkla başlıyor (metin içi atıfta da kısa başlık); yazarsız/DOI'siz/dergisiz kaynaklarda artık başta nokta, çift noktalama ya da "undefined" çıkmıyor (23.040 alan kombinasyonuyla taranıyor). Başlık "?" ile bitiyorsa ikinci nokta eklenmiyor.
 - **Stil düzeltmeleri:** Chicago'da 10'dan çok yazarda ilk 7 + "et al."; İSNAD bölüm sayfa aralığı makaleyle tutarlı (kısa tire); Chicago tez ("PhD diss.") çift nokta.
 - **İçe aktarma:** Kapanmayan `{` içeren BibTeX kaydı artık bir sonrakini yutmuyor; atlanan kayıtlar satır numarasıyla bildiriliyor. `@string` ve `#` birleştirme destekleniyor. ER satırı eksik RIS kaydı kaybolmuyor.
 
-## Yayınlanmış (main): güvenlik ve veri kaybı
+### Güvenlik ve veri kaybı
 - **Güvenlik:** İçe aktarılan dosyalar (.bib/.ris/.json/.tex), yedekler, OpenAlex ve yapay zeka çıktısı artık alan alan doğrulanıyor (kimlik, yıl, bağlantı, DOI, şablon değerleri). `javascript:` bağlantıları ve HTML içeren alanlar sayfaya giremiyor. İçerik Güvenlik Politikası (CSP) eklendi. `serve.py` yalnızca kendi adresinden gelen istekleri ve yalnızca `/v1/` yolunu aktarıyor (DNS rebinding / başka siteden istek koruması).
 - **Veri kaybı:** Yazı ekranında "Henüz yedek almadın / son yedek N gün önce" şeridi; tarayıcı depolamaya yazamazsa kalıcı uyarı; bozuk kayıtlı veri sayfayı çökertmiyor, ".bak" olarak saklanıyor.
 - **Gizlilik metinleri:** "veri çıkmaz / tam gizlilik" ifadeleri doğrulandı; Ayarlar'da "Verilerim nereye gidiyor?" ve README'de veri akışı tablosu.
