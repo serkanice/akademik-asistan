@@ -86,8 +86,8 @@
   Smith, John. _Deep Methods_. 2. Basım. Berlin: Springer, 2018.
   not: John Smith, _Deep Methods_ (Berlin: Springer, 2018).
 [chapter] 
-  Doe, Jane. “A chapter”. _Handbook of Things_. haz. Richard Roe ve Edgar Poe. New York: Wiley, 2019: 10–20.
-  not: Jane Doe, “A chapter”, _Handbook of Things_, haz. Richard Roe ve Edgar Poe (New York: Wiley, 2019), 10–20.
+  Doe, Jane. “A chapter”. _Handbook of Things_. haz. Richard Roe ve Edgar Poe. New York: Wiley, 2019: 10-20.
+  not: Jane Doe, “A chapter”, _Handbook of Things_, haz. Richard Roe ve Edgar Poe (New York: Wiley, 2019), 10-20.
 [thesis] 
   Demir, Mehmet. _Bir doktora tezi_. Doktora Tezi, Anadolu Üniversitesi, 2021.
   not: Mehmet Demir, _Bir doktora tezi_ (Doktora Tezi, Anadolu Üniversitesi, 2021).
@@ -98,6 +98,6 @@
   Demir, Mehmet. _Bir yüksek lisans tezi_. Yüksek Lisans Tezi, Gazi Üniversitesi, 2019.
   not: Mehmet Demir, _Bir yüksek lisans tezi_ (Yüksek Lisans Tezi, Gazi Üniversitesi, 2019).
 [chapter] 
-  Çelik, Veli. “CSL bölüm”. _Kitap Adı_. haz. Zeynep Aksoy. Ankara: Nobel, 2017: 5–9.
-  not: Veli Çelik, “CSL bölüm”, _Kitap Adı_, haz. Zeynep Aksoy (Ankara: Nobel, 2017), 5–9.
+  Çelik, Veli. “CSL bölüm”. _Kitap Adı_. haz. Zeynep Aksoy. Ankara: Nobel, 2017: 5-9.
+  not: Veli Çelik, “CSL bölüm”, _Kitap Adı_, haz. Zeynep Aksoy (Ankara: Nobel, 2017), 5-9.
 

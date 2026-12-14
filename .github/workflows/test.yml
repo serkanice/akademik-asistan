@@ -16,3 +16,5 @@ jobs:
         run: node -e "const s=require('fs').readFileSync('index.html','utf8');new Function(s.match(/<script>([^]*)<\/script>/)[1]);console.log('sözdizimi tamam')"
       - name: Biçimlendirme ve içe aktarma sınamaları
         run: node tests/stiller.test.mjs
+      - name: Atıf doğruluğu ve ayrıştırıcı sınamaları
+        run: node tests/atif.test.mjs

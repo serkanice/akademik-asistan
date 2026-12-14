@@ -1,6 +1,12 @@
 # Sürüm notları / Changelog
 
-## Yayınlanmamış (v0.1.1 adayı): güvenlik ve veri kaybı
+## Yayınlanmamış: atıf doğruluğu
+- **Yazar adları:** "Ludwig van Beethoven" artık APA'da "van Beethoven, L.", Chicago/MLA'da "Beethoven, Ludwig van"; "Jean-Paul Sartre" → "J.-P."; "Smith, Jr., John" → "Smith, J., Jr."; "Vincent Van Gogh" soyadın parçası sayılır. Atıf anahtarı önek olmadan soyadla üretilir.
+- **Boş alanlar:** Yazarsız kaynaklar başlıkla başlıyor (metin içi atıfta da kısa başlık); yazarsız/DOI'siz/dergisiz kaynaklarda artık başta nokta, çift noktalama ya da "undefined" çıkmıyor (23.040 alan kombinasyonuyla taranıyor). Başlık "?" ile bitiyorsa ikinci nokta eklenmiyor.
+- **Stil düzeltmeleri:** Chicago'da 10'dan çok yazarda ilk 7 + "et al."; İSNAD bölüm sayfa aralığı makaleyle tutarlı (kısa tire); Chicago tez ("PhD diss.") çift nokta.
+- **İçe aktarma:** Kapanmayan `{` içeren BibTeX kaydı artık bir sonrakini yutmuyor; atlanan kayıtlar satır numarasıyla bildiriliyor. `@string` ve `#` birleştirme destekleniyor. ER satırı eksik RIS kaydı kaybolmuyor.
+
+## Yayınlanmış (main): güvenlik ve veri kaybı
 - **Güvenlik:** İçe aktarılan dosyalar (.bib/.ris/.json/.tex), yedekler, OpenAlex ve yapay zeka çıktısı artık alan alan doğrulanıyor (kimlik, yıl, bağlantı, DOI, şablon değerleri). `javascript:` bağlantıları ve HTML içeren alanlar sayfaya giremiyor. İçerik Güvenlik Politikası (CSP) eklendi. `serve.py` yalnızca kendi adresinden gelen istekleri ve yalnızca `/v1/` yolunu aktarıyor (DNS rebinding / başka siteden istek koruması).
 - **Veri kaybı:** Yazı ekranında "Henüz yedek almadın / son yedek N gün önce" şeridi; tarayıcı depolamaya yazamazsa kalıcı uyarı; bozuk kayıtlı veri sayfayı çökertmiyor, ".bak" olarak saklanıyor.
 - **Gizlilik metinleri:** "veri çıkmaz / tam gizlilik" ifadeleri doğrulandı; Ayarlar'da "Verilerim nereye gidiyor?" ve README'de veri akışı tablosu.

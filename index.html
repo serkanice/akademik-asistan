@@ -500,44 +500,83 @@ $('#addDoi').onclick=async()=>{
 };
 
 /* ---------- name & citation formatting ---------- */
+/* Yazar adı: {fam: soyad, part: küçük harfli ön ek (van, de…), giv: ad, suf: Jr./III, corp: kurum} */
+const NAME_PART=new Set('van von de der den di da dos das du la le del della bin ibn zu af'.split(' '));
+const NAME_CAPPART=new Set('Van Von De Der Den Di Da Dos Das Du La Le Del Della'.split(' '));
 function split(n){
-  if(/^\{[^]*\}$/.test(n.trim()))return{fam:n.trim().slice(1,-1),giv:'',corp:true};
-  if(n.includes(','))return{fam:n.split(',')[0].trim(),giv:n.split(',').slice(1).join(' ').trim()};
-  const p=n.trim().split(/\s+/);return{fam:p.pop(),giv:p.join(' ')};
+  n=String(n||'').trim();
+  if(/^\{[^]*\}$/.test(n))return{fam:n.slice(1,-1).trim(),giv:'',part:'',suf:'',corp:true};
+  const isSuf=s=>/^(jr|sr|ii|iii|iv)\.?$/i.test(s);
+  const isPart=s=>s===s.toLowerCase()&&NAME_PART.has(s.replace(/\.$/,''));
+  if(n.includes(',')){
+    const ps=n.split(',').map(s=>s.trim()).filter(Boolean);let suf='';
+    const si=ps.findIndex((s,i)=>i>0&&isSuf(s));if(si>0){suf=ps[si];ps.splice(si,1);}
+    const f=(ps[0]||'').split(/\s+/).filter(Boolean);let part='';
+    while(f.length>1&&isPart(f[0]))part+=(part?' ':'')+f.shift();
+    return{fam:f.join(' '),giv:ps.slice(1).join(' '),part,suf};
+  }
+  const p=n.split(/\s+/).filter(Boolean);let suf='';
+  if(p.length>2&&isSuf(p[p.length-1]))suf=p.pop();
+  let fam=p.pop()||'',part='';
+  if(p.length>1&&NAME_CAPPART.has(p[p.length-1])){fam=p.pop()+' '+fam;}      /* “Vincent Van Gogh”: büyük harfli ön ek soyadın parçası */
+  while(p.length>1&&isPart(p[p.length-1]))part=p.pop()+(part?' '+part:'');
+  return{fam,giv:p.join(' '),part,suf};
 }
-const ini=g=>g.split(/[\s-]+/).filter(Boolean).map(x=>x[0].toUpperCase()+'.').join(' ');
-const invI=x=>x.corp?x.fam:x.fam+', '+ini(x.giv),dirI=x=>x.corp?x.fam:ini(x.giv)+' '+x.fam,inv=x=>x.corp?x.fam:x.fam+', '+x.giv,dir=x=>x.corp?x.fam:x.giv+' '+x.fam;
-const A=w=>w.authors.map(split);
-const pg=(w,sep='–')=>w.pages?w.pages.replace('–',sep):'';
+/* APA/IEEE başlangıç harfleri: “Jean-Paul” → “J.-P.”, “J.R.R.” → “J. R. R.” */
+const iniTok=t=>t.split('-').filter(Boolean).map(x=>x[0].toUpperCase()+'.').join('-');
+const ini=g=>String(g||'').split(/\s+/).filter(Boolean).flatMap(t=>/^(\p{L}\.)+$/u.test(t)?t.match(/\p{L}\./gu).map(c=>c.toUpperCase()):[iniTok(t)]).join(' ');
+const famP=x=>x.part?x.part+' '+x.fam:x.fam;                 /* APA/Harvard/IEEE: ön ek soyadla birlikte */
+const sufX=x=>x.suf?', '+x.suf:'';
+const invI=x=>x.corp?x.fam:famP(x)+(x.giv?', '+ini(x.giv):'')+sufX(x);
+const dirI=x=>x.corp?x.fam:(x.giv?ini(x.giv)+' ':'')+famP(x)+sufX(x);
+const inv=x=>x.corp?x.fam:x.fam+(x.giv||x.part?', '+[x.giv,x.part].filter(Boolean).join(' '):'')+sufX(x);   /* Chicago/MLA: “Beethoven, Ludwig van” */
+const dir=x=>x.corp?x.fam:[x.giv,x.part,x.fam].filter(Boolean).join(' ')+sufX(x);
+const A=w=>(w.authors||[]).map(split);
+const NA=w=>!w.authors||!w.authors.length;
+const pg=(w,sep='–')=>w.pages?w.pages.replace(/\s*[–—-]+\s*/g,sep):'';
 const doiUrl=w=>w.doi?'https://doi.org/'+w.doi:(w.url||'');
 function list(a,last='&'){return a.length<=1?a.join(''):a.length===2?a.join(` ${last} `):a.slice(0,-1).join(', ')+(last==='ve'?' ':', ')+`${last} `+a[a.length-1];}
+const dotted=s=>/\.$/.test(s)?s:s+'.';
+const shortT=w=>{const p=String(w.title||'').split(/\s+/).filter(Boolean);return p.slice(0,4).join(' ')+(p.length>4?'…':'');};
+const Tt=s=>{s=String(s||'').trim();return esc(s)+(/[.?!…]$/.test(s)?'':'.');};                       /* başlık + nokta (? ! ile bitiyorsa ekleme) */
+const Tq=s=>{s=String(s||'').trim();return '“'+esc(/[.?!…]$/.test(s)?s:s+'.')+'”';};                  /* “Başlık.” (nokta tırnağın içinde) */
+const citeNoAuth=w=>tp(w)==='article'||tp(w)==='chapter'?'“'+esc(shortT(w))+'”':'<i>'+esc(shortT(w))+'</i>';
 
 const S={
  apa:{ord:'alpha',
-  cite:w=>{const a=A(w).map(x=>x.fam);const s=a.length==0?esc(w.title.split(' ').slice(0,3).join(' ')):a.length==1?a[0]:a.length==2?a[0]+' & '+a[1]:a[0]+' et al.';return`(${esc(s)}, ${w.year||'t.y.'})`;},
-  ref:w=>{const a=A(w).map(x=>invI(x));const au=a.length>20?a.slice(0,19).join(', ')+', … '+a[a.length-1]:list(a);
-   return`${esc(au)}${/\.$/.test(au)?'':'.'} (${w.year||'t.y.'}). ${esc(w.title)}. <i>${esc(w.journal)}</i>${w.volume?', <i>'+esc(w.volume)+'</i>':''}${w.issue?'('+esc(w.issue)+')':''}${w.pages?', '+esc(pg(w)):''}. ${esc(doiUrl(w))}`;}},
+  cite:w=>{const a=A(w).map(famP);const s=a.length==0?citeNoAuth(w):a.length==1?esc(a[0]):a.length==2?esc(a[0])+' &amp; '+esc(a[1]):esc(a[0])+' et al.';return`(${s}, ${w.year||'t.y.'})`;},
+  ref:w=>{const n=A(w).map(invI),au=n.length>20?n.slice(0,19).join(', ')+', … '+n[n.length-1]:list(n);
+   const src=j(', ',w.journal&&`<i>${e(w.journal)}</i>`,(w.volume||w.issue)&&((w.volume?`<i>${e(w.volume)}</i>`:'')+(w.issue?`(${e(w.issue)})`:'')),w.pages&&e(pg(w)));
+   return j(' ',n.length?`${dotted(e(au))} (${w.year}). ${Tt(w.title)}`:`${Tt(w.title)} (${w.year}).`,src&&src+'.',doiUrl(w)&&e(doiUrl(w)));}},
  harvard:{ord:'alpha',
-  cite:w=>{const a=A(w).map(x=>x.fam);const s=a.length==1?a[0]:a.length==2?a[0]+' and '+a[1]:a[0]+' et al.';return`(${esc(s)}, ${w.year})`;},
-  ref:w=>{const a=A(w).map(x=>invI(x));
-   return`${esc(list(a,'and'))} (${w.year}) '${esc(w.title)}', <i>${esc(w.journal)}</i>${w.volume?', '+esc(w.volume):''}${w.issue?'('+esc(w.issue)+')':''}${w.pages?', pp. '+esc(pg(w)):''}. Available at: ${esc(doiUrl(w))}`;}},
+  cite:w=>{const a=A(w).map(famP);const s=a.length==0?citeNoAuth(w):a.length==1?esc(a[0]):a.length==2?esc(a[0])+' and '+esc(a[1]):esc(a[0])+' et al.';return`(${s}, ${w.year})`;},
+  ref:w=>{const n=A(w).map(invI);
+   const head=n.length?`${e(list(n,'and'))} (${w.year}) '${e(w.title)}'`:`'${e(w.title)}' (${w.year})`;
+   const src=j(', ',w.journal&&`<i>${e(w.journal)}</i>`,(w.volume||w.issue)&&((w.volume?e(w.volume):'')+(w.issue?`(${e(w.issue)})`:'')),w.pages&&'pp. '+e(pg(w)));
+   return `${head}${src?', '+src:''}.${doiUrl(w)?' Available at: '+e(doiUrl(w)):''}`;}},
  chicago:{ord:'alpha',
-  cite:w=>{const a=A(w).map(x=>x.fam);const s=a.length==1?a[0]:a.length==2?a[0]+' and '+a[1]:a.length==3?a[0]+', '+a[1]+', and '+a[2]:a[0]+' et al.';return`(${esc(s)} ${w.year})`;},
-  ref:w=>{const a=A(w);const n=a.map((x,i)=>i==0?inv(x):dir(x));
-   return`${esc(list(n,'and'))}. ${w.year}. “${esc(w.title)}.” <i>${esc(w.journal)}</i>${w.volume?' '+esc(w.volume):''}${w.issue?' ('+esc(w.issue)+')':''}${w.pages?': '+esc(pg(w)):''}. ${esc(doiUrl(w))}.`;}},
+  cite:w=>{const a=A(w).map(x=>x.fam);const s=a.length==0?citeNoAuth(w):a.length==1?esc(a[0]):a.length==2?esc(a[0])+' and '+esc(a[1]):a.length==3?esc(a[0])+', '+esc(a[1])+', and '+esc(a[2]):esc(a[0])+' et al.';return`(${s} ${w.year})`;},
+  ref:w=>{const n=A(w).map((x,i)=>i==0?inv(x):dir(x));const au=n.length>10?n.slice(0,7).join(', ')+', et al.':list(n,'and');
+   const jv=`${w.journal?'<i>'+e(w.journal)+'</i>':''}${w.volume?' '+e(w.volume):''}${w.issue?' ('+e(w.issue)+')':''}`.trim(),src=jv+(w.pages?(jv?': ':'')+e(pg(w)):'');
+   return j(' ',n.length?`${dotted(e(au))} ${w.year}. ${Tq(w.title)}`:`${Tq(w.title)} ${w.year}.`,src&&src+'.',doiUrl(w)&&e(doiUrl(w))+'.');}},
  mla:{ord:'alpha',
-  cite:w=>{const a=A(w).map(x=>x.fam);const s=a.length==1?a[0]:a.length==2?a[0]+' and '+a[1]:a[0]+' et al.';return`(${esc(s)})`;},
-  ref:w=>{const a=A(w);const n=a.length>2?[a[0].fam+', '+a[0].giv+', et al']:a.map((x,i)=>i==0?inv(x):dir(x));
-   return`${esc(a.length>2?n[0]:list(n,'and'))}. “${esc(w.title)}.” <i>${esc(w.journal)}</i>${w.volume?', vol. '+esc(w.volume):''}${w.issue?', no. '+esc(w.issue):''}, ${w.year}${w.pages?', pp. '+esc(pg(w)):''}. ${esc(doiUrl(w).replace('https://',''))}.`;}},
+  cite:w=>{const a=A(w).map(x=>x.fam);const s=a.length==0?citeNoAuth(w):a.length==1?esc(a[0]):a.length==2?esc(a[0])+' and '+esc(a[1]):esc(a[0])+' et al.';return`(${s})`;},
+  ref:w=>{const a=A(w);const au=a.length>2?inv(a[0])+', et al':list(a.map((x,i)=>i==0?inv(x):dir(x)),'and');
+   const src=j(', ',w.journal&&`<i>${e(w.journal)}</i>`,w.volume&&'vol. '+e(w.volume),w.issue&&'no. '+e(w.issue),w.year,w.pages&&'pp. '+e(pg(w)));
+   const link=doiUrl(w).replace(/^https?:\/\//,'');
+   return j(' ',a.length?dotted(e(au)):'',Tq(w.title),src&&src+'.',link&&e(link)+'.');}},
  ieee:{ord:'seq',
   cite:(w,n)=>`[${n}]`,
-  ref:w=>{const a=A(w).map(x=>dirI(x));const au=a.length>6?a[0]+' et al.':list(a,'and').replace(/, and /,', and ');
-   return`${esc(au)}, “${esc(w.title)},” <i>${esc(w.journal)}</i>${w.volume?', vol. '+esc(w.volume):''}${w.issue?', no. '+esc(w.issue):''}${w.pages?', pp. '+esc(pg(w)):''}, ${w.year}${w.doi?', doi: '+esc(w.doi):''}.`;}},
+  ref:w=>{const a=A(w).map(dirI),au=a.length>6?a[0]+' et al.':list(a,'and');
+   const body=j(', ',w.journal&&`<i>${e(w.journal)}</i>`,w.volume&&'vol. '+e(w.volume),w.issue&&'no. '+e(w.issue),w.pages&&'pp. '+e(pg(w)),w.year,w.doi&&'doi: '+e(w.doi));
+   return `${a.length?e(au)+', ':''}“${e(w.title)},” ${body}.`;}},
  isnad:{ord:'alpha',foot:true,
-  note:w=>{const a=A(w).map(x=>dir(x));const au=a.length>3?a[0]+' vd.':list(a,'ve');
-   return`${esc(au)}, “${esc(w.title)}”, <i>${esc(w.journal)}</i> ${esc(w.volume)}${w.issue?'/'+esc(w.issue):''} (${w.year})${w.pages?', '+esc(pg(w,'-')):''}.`;},
-  ref:w=>{const a=A(w);const n=a.map((x,i)=>i==0?inv(x):dir(x));
-   return`${esc(list(n,'ve'))}. “${esc(w.title)}”. <i>${esc(w.journal)}</i> ${esc(w.volume)}${w.issue?'/'+esc(w.issue):''} (${w.year})${w.pages?': '+esc(pg(w,'-')):''}.`;}}
+  note:w=>{const a=A(w).map(dir),au=a.length>3?a[0]+' vd.':list(a,'ve'),vi=(w.volume?e(w.volume):'')+(w.issue?'/'+e(w.issue):'');
+   const src=`${w.journal?'<i>'+e(w.journal)+'</i>':''}${vi?' '+vi:''} (${w.year})${w.pages?', '+e(pg(w,'-')):''}`.trim();
+   return `${a.length?e(au)+', ':''}“${e(w.title)}”, ${src}.`;},
+  ref:w=>{const n=A(w).map((x,i)=>i==0?inv(x):dir(x)),vi=(w.volume?e(w.volume):'')+(w.issue?'/'+e(w.issue):'');
+   const src=`${w.journal?'<i>'+e(w.journal)+'</i>':''}${vi?' '+vi:''} (${w.year})${w.pages?': '+e(pg(w,'-')):''}.`.trim();
+   return j(' ',n.length?dotted(e(list(n,'ve'))):'',`“${e(w.title)}”.`,src);}}
 };
 /* ---------- kaynak türleri: kitap, bölüm, tez, diğer ---------- */
 const OATYPE={'book':'book','book-chapter':'chapter','dissertation':'thesis','report':'other','dataset':'other','standard':'other'};
@@ -545,49 +584,51 @@ const tp=w=>w.ctype||OATYPE[w.type]||'article';
 const j=(sep,...a)=>a.filter(x=>x&&String(x).trim()).join(sep);
 const e=esc;
 const EDN=w=>(w.editors||[]).map(split);
-const pgs=w=>w.pages?pg(w):'';
+const pgs=(w,sep)=>w.pages?pg(w,sep):'';
 const thLab={apa:{phd:'Doctoral dissertation',master:"Master's thesis",x:'Thesis'},en:{phd:'PhD thesis',master:"Master's thesis",x:'Thesis'},tr:{phd:'Doktora Tezi',master:'Yüksek Lisans Tezi',x:'Tez'}};
 const ALT={
- apa:{ref:w=>{const t=tp(w),a=A(w).map(x=>invI(x)),au=a.length>20?a.slice(0,19).join(', ')+', … '+a[a.length-1]:list(a);
-   const head=`${e(au)}${/\.$/.test(au)?'':'.'} (${w.year||'t.y.'}).`,link=w.doi?doiUrl(w):w.url,L=link?e(link):'';
-   const eds=EDN(w).map(x=>dirI(x)),edn=w.edition?` (${e(w.edition)} ed.)`:'';
-   if(t==='chapter')return j(' ',head,e(w.title)+'.',`In ${eds.length?e(list(eds))+' (Ed'+(eds.length>1?'s':'')+'.), ':''}<i>${e(w.journal)}</i>${w.pages?' (pp. '+e(pgs(w))+')':''}.`,w.publisher?e(w.publisher)+'.':'',L);
-   if(t==='thesis')return j(' ',head,`<i>${e(w.title)}</i> [${thLab.apa[w.thesisType||'x']}${w.publisher?', '+e(w.publisher):''}].`,L);
-   return j(' ',head,`<i>${e(w.title)}</i>${edn}.`,w.publisher?e(w.publisher)+'.':'',L);},
+ apa:{ref:w=>{const t=tp(w),a=A(w),n=a.map(invI),au=n.length>20?n.slice(0,19).join(', ')+', … '+n[n.length-1]:list(n);
+   const hd=tc=>a.length?`${dotted(e(au))} (${w.year}). ${tc}`:`${tc} (${w.year}).`,link=w.doi?doiUrl(w):w.url,L=link?e(link):'';
+   const eds=EDN(w).map(dirI),edn=w.edition?` (${e(w.edition)} ed.)`:'';
+   if(t==='chapter')return j(' ',hd(Tt(w.title)),`In ${eds.length?e(list(eds))+' (Ed'+(eds.length>1?'s':'')+'.), ':''}<i>${e(w.journal)}</i>${w.pages?' (pp. '+e(pgs(w))+')':''}.`,w.publisher&&e(w.publisher)+'.',L);
+   if(t==='thesis')return j(' ',hd(`<i>${e(w.title)}</i> [${thLab.apa[w.thesisType||'x']}${w.publisher?', '+e(w.publisher):''}].`),L);
+   return j(' ',hd(`<i>${e(w.title)}</i>${edn}.`),w.publisher&&e(w.publisher)+'.',L);},
   note:null},
- harvard:{ref:w=>{const t=tp(w),a=A(w).map(x=>invI(x)),au=list(a,'and'),head=`${e(au)} (${w.year})`;
+ harvard:{ref:w=>{const t=tp(w),a=A(w),n=a.map(invI),au=list(n,'and');
+   const head=tc=>a.length?`${e(au)} (${w.year}) ${tc}`:`${tc} (${w.year})`;
    const pl=w.place?e(w.place)+': ':'',pub=w.publisher?pl+e(w.publisher)+'.':'',link=w.doi?doiUrl(w):w.url,L=link?'Available at: '+e(link):'';
-   const eds=EDN(w).map(x=>dirI(x));
-   if(t==='chapter')return j(' ',head,`'${e(w.title)}', in ${eds.length?e(list(eds,'and'))+' (ed'+(eds.length>1?'s':'')+'.) ':''}<i>${e(w.journal)}</i>.`,pub,w.pages?'pp. '+e(pgs(w))+'.':'',L);
-   if(t==='thesis')return j(' ',head,`<i>${e(w.title)}</i>. ${thLab.en[w.thesisType||'x']}.`,w.publisher?e(w.publisher)+'.':'',L);
-   return j(' ',head,`<i>${e(w.title)}</i>.`,w.edition?e(w.edition)+' edn.':'',pub,L);}},
- chicago:{ref:w=>{const t=tp(w),a=A(w),n=a.map((x,i)=>i==0?inv(x):dir(x)),head=`${e(list(n,'and'))}. ${w.year}.`;
+   const eds=EDN(w).map(dirI);
+   if(t==='chapter')return j(' ',`${head(`'${e(w.title)}'`)}, in ${eds.length?e(list(eds,'and'))+' (ed'+(eds.length>1?'s':'')+'.) ':''}<i>${e(w.journal)}</i>.`,pub,w.pages&&'pp. '+e(pgs(w))+'.',L);
+   if(t==='thesis')return j(' ',`${head(`<i>${e(w.title)}</i>`)}. ${thLab.en[w.thesisType||'x']}.`,w.publisher&&e(w.publisher)+'.',L);
+   return j(' ',`${head(`<i>${e(w.title)}</i>`)}.`,w.edition&&e(w.edition)+' edn.',pub,L);}},
+ chicago:{ref:w=>{const t=tp(w),a=A(w),n=a.map((x,i)=>i==0?inv(x):dir(x)),au=n.length>10?n.slice(0,7).join(', ')+', et al.':list(n,'and');
+   const hd=tc=>a.length?`${dotted(e(au))} ${w.year}. ${tc}`:`${tc} ${w.year}.`;
    const pub=j(': ',w.place&&e(w.place),w.publisher&&e(w.publisher)),link=w.doi?doiUrl(w):w.url,L=link?e(link)+'.':'';
-   const eds=EDN(w).map(x=>dir(x));
-   if(t==='chapter')return j(' ',head,`“${e(w.title)}.” In <i>${e(w.journal)}</i>${eds.length?', edited by '+e(list(eds,'and')):''}${w.pages?', '+e(pgs(w)):''}.`,pub?pub+'.':'',L);
-   if(t==='thesis')return j(' ',head,`“${e(w.title)}.” ${thLab.en[w.thesisType||'x'].replace('thesis',"thesis").replace('PhD thesis','PhD diss.')}${w.publisher?', '+e(w.publisher):''}.`,L);
-   return j(' ',head,`<i>${e(w.title)}</i>.${w.edition?' '+e(w.edition)+' ed.':''}`,pub?pub+'.':'',L);}},
- mla:{ref:w=>{const t=tp(w),a=A(w),n=a.length>2?a[0].fam+', '+a[0].giv+', et al':list(a.map((x,i)=>i==0?inv(x):dir(x)),'and'),head=`${e(n)}.`;
+   const eds=EDN(w).map(dir);
+   if(t==='chapter')return j(' ',hd(Tq(w.title)),`In <i>${e(w.journal)}</i>${eds.length?', edited by '+e(list(eds,'and')):''}${w.pages?', '+e(pgs(w)):''}.`,pub&&pub+'.',L);
+   if(t==='thesis')return j(' ',hd(Tq(w.title)),`${dotted(thLab.en[w.thesisType||'x'].replace('PhD thesis','PhD diss.')+(w.publisher?', '+e(w.publisher):''))}`,L);
+   return j(' ',hd(`<i>${e(w.title)}</i>.${w.edition?' '+e(w.edition)+' ed.':''}`),pub&&pub+'.',L);}},
+ mla:{ref:w=>{const t=tp(w),a=A(w),au=a.length>2?inv(a[0])+', et al':list(a.map((x,i)=>i==0?inv(x):dir(x)),'and'),head=a.length?dotted(e(au)):'';
    const link=w.doi?doiUrl(w).replace('https://',''):(w.url||'').replace(/^https?:\/\//,''),L=link?e(link)+'.':'';
-   const eds=EDN(w).map(x=>dir(x));
-   if(t==='chapter')return j(' ',head,`“${e(w.title)}.” <i>${e(w.journal)}</i>${eds.length?', edited by '+e(list(eds,'and')):''}${w.publisher?', '+e(w.publisher):''}, ${w.year}${w.pages?', pp. '+e(pgs(w)):''}.`,L);
+   const eds=EDN(w).map(dir);
+   if(t==='chapter')return j(' ',head,`${Tq(w.title)} <i>${e(w.journal)}</i>${eds.length?', edited by '+e(list(eds,'and')):''}${w.publisher?', '+e(w.publisher):''}, ${w.year}${w.pages?', pp. '+e(pgs(w)):''}.`,L);
    if(t==='thesis')return j(' ',head,`<i>${e(w.title)}</i>. ${w.year}. ${e(w.publisher||'')}${w.publisher?', ':''}${thLab.en[w.thesisType||'x']}.`,L);
    return j(' ',head,`<i>${e(w.title)}</i>.`,`${j(', ',w.edition&&e(w.edition)+' ed.',w.publisher&&e(w.publisher),w.year)}.`,L);}},
- ieee:{ref:w=>{const t=tp(w),a=A(w).map(x=>dirI(x)),au=a.length>6?a[0]+' et al.':list(a,'and'),pub=j(': ',w.place&&e(w.place),w.publisher&&e(w.publisher));
-   const eds=EDN(w).map(x=>dirI(x)),doi=w.doi?', doi: '+e(w.doi):(w.url?', '+e(w.url):'');
-   if(t==='chapter')return `${e(au)}, “${e(w.title)},” in <i>${e(w.journal)}</i>${eds.length?', '+e(list(eds,'and'))+', Ed'+(eds.length>1?'s':'')+'.':''} ${j(', ',pub,w.year,w.pages&&'pp. '+e(pgs(w)))}${doi}.`;
-   if(t==='thesis')return `${e(au)}, “${e(w.title)},” ${w.thesisType==='phd'?'Ph.D. dissertation':w.thesisType==='master'?"M.S. thesis":'thesis'}${w.publisher?', '+e(w.publisher):''}${w.place?', '+e(w.place):''}, ${w.year}${doi}.`;
-   return `${e(au)}, <i>${e(w.title)}</i>${w.edition?', '+e(w.edition)+' ed':''}. ${j(', ',pub,w.year)}${doi}.`;}},
- isnad:{ref:w=>{const t=tp(w),a=A(w),n=a.map((x,i)=>i==0?inv(x):dir(x)),au=e(list(n,'ve')),pub=j(', ',w.place&&e(w.place)+(w.publisher?': '+e(w.publisher):''),!w.place&&w.publisher&&e(w.publisher),w.year);
-   const eds=EDN(w).map(x=>dir(x));
-   if(t==='chapter')return `${au}. “${e(w.title)}”. <i>${e(w.journal)}</i>.${eds.length?' haz. '+e(list(eds,'ve'))+'.':''} ${pub}${w.pages?': '+e(pgs(w,'-')):''}.`;
-   if(t==='thesis')return `${au}. <i>${e(w.title)}</i>. ${thLab.tr[w.thesisType||'x']}, ${j(', ',w.publisher&&e(w.publisher),w.year)}.`;
-   return `${au}. <i>${e(w.title)}</i>.${w.edition?' '+e(/^\d+/.test(w.edition)?parseInt(w.edition)+'. Basım':w.edition)+'.':''} ${pub}.`;},
-  note:w=>{const t=tp(w),a=A(w).map(x=>dir(x)),au=e(a.length>3?a[0]+' vd.':list(a,'ve')),pub=j(', ',w.place&&e(w.place)+(w.publisher?': '+e(w.publisher):''),!w.place&&w.publisher&&e(w.publisher),w.year);
-   const eds=EDN(w).map(x=>dir(x));
-   if(t==='chapter')return `${au}, “${e(w.title)}”, <i>${e(w.journal)}</i>${eds.length?', haz. '+e(list(eds,'ve')):''} (${pub})${w.pages?', '+e(pgs(w,'-')):''}.`;
-   if(t==='thesis')return `${au}, <i>${e(w.title)}</i> (${thLab.tr[w.thesisType||'x']}, ${j(', ',w.publisher&&e(w.publisher),w.year)}).`;
-   return `${au}, <i>${e(w.title)}</i> (${pub}).`;}}
+ ieee:{ref:w=>{const t=tp(w),a=A(w).map(dirI),au=a.length>6?a[0]+' et al.':list(a,'and'),pub=j(': ',w.place&&e(w.place),w.publisher&&e(w.publisher)),pre=a.length?e(au)+', ':'';
+   const eds=EDN(w).map(dirI),doi=w.doi?', doi: '+e(w.doi):(w.url?', '+e(w.url):'');
+   if(t==='chapter')return `${pre}“${e(w.title)},” in <i>${e(w.journal)}</i>${eds.length?', '+e(list(eds,'and'))+', Ed'+(eds.length>1?'s':'')+'.':''} ${j(', ',pub,w.year,w.pages&&'pp. '+e(pgs(w)))}${doi}.`;
+   if(t==='thesis')return `${pre}“${e(w.title)},” ${w.thesisType==='phd'?'Ph.D. dissertation':w.thesisType==='master'?"M.S. thesis":'thesis'}${w.publisher?', '+e(w.publisher):''}${w.place?', '+e(w.place):''}, ${w.year}${doi}.`;
+   return `${pre}<i>${e(w.title)}</i>${w.edition?', '+e(w.edition)+' ed':''}. ${j(', ',pub,w.year)}${doi}.`;}},
+ isnad:{ref:w=>{const t=tp(w),a=A(w),n=a.map((x,i)=>i==0?inv(x):dir(x)),au=a.length?dotted(e(list(n,'ve')))+' ':'',pub=j(', ',w.place&&e(w.place)+(w.publisher?': '+e(w.publisher):''),!w.place&&w.publisher&&e(w.publisher),w.year);
+   const eds=EDN(w).map(dir);
+   if(t==='chapter')return `${au}“${e(w.title)}”. <i>${e(w.journal)}</i>.${eds.length?' haz. '+e(list(eds,'ve'))+'.':''} ${pub}${w.pages?': '+e(pgs(w,'-')):''}.`;
+   if(t==='thesis')return `${au}<i>${e(w.title)}</i>. ${thLab.tr[w.thesisType||'x']}, ${j(', ',w.publisher&&e(w.publisher),w.year)}.`;
+   return `${au}<i>${e(w.title)}</i>.${w.edition?' '+e(/^\d+/.test(w.edition)?parseInt(w.edition)+'. Basım':w.edition)+'.':''} ${pub}.`;},
+  note:w=>{const t=tp(w),a=A(w).map(dir),au=a.length?e(a.length>3?a[0]+' vd.':list(a,'ve'))+', ':'',pub=j(', ',w.place&&e(w.place)+(w.publisher?': '+e(w.publisher):''),!w.place&&w.publisher&&e(w.publisher),w.year);
+   const eds=EDN(w).map(dir);
+   if(t==='chapter')return `${au}“${e(w.title)}”, <i>${e(w.journal)}</i>${eds.length?', haz. '+e(list(eds,'ve')):''} (${pub})${w.pages?', '+e(pgs(w,'-')):''}.`;
+   if(t==='thesis')return `${au}<i>${e(w.title)}</i> (${thLab.tr[w.thesisType||'x']}, ${j(', ',w.publisher&&e(w.publisher),w.year)}).`;
+   return `${au}<i>${e(w.title)}</i> (${pub}).`;}}
 };
 for(const k in S){const a=S[k].ref,n=S[k].note,c=S[k].cite;
   const Y=w=>w.year?w:{...w,year:k==='isnad'?'t.y.':'n.d.'};   /* yıl yoksa “n.d.” / “t.y.” */
@@ -621,24 +662,49 @@ function deTex(s){
   return s.normalize('NFC').replace(/\s+/g,' ').trim();
 }
 function parseBib(t){
-  const out=[];let i=0;
+  const out=[];out.skipped=[];const strs={};let i=0;
+  const lineOf=pos=>t.slice(0,pos).split('\n').length;
+  const NEXT=/\n\s*@\w+\s*[{(]/;
+  /* tek bir alan değeri: {…} "…" sayı ya da @string adı; “a # b” birleştirmesi. Kapanmayan parantezde null döner (bir sonraki kaydı yutmaz). */
+  const readVal=p=>{
+    let v='';
+    for(;;){
+      let piece;while(/\s/.test(t[p]||''))p++;
+      if(t[p]==='{'){let d=0,q=p;
+        for(;q<t.length;q++){const c=t[q];if(c==='\\'){q++;continue;}
+          if(c==='{')d++;else if(c==='}'){d--;if(d===0)break;}
+          else if(c==='\n'&&NEXT.test(t.slice(q,q+60)))return null;}
+        if(d!==0)return null;piece=t.slice(p+1,q);p=q+1;
+        if(/,\s*(author|title|year|journal|booktitle|publisher|volume|pages|doi|editor|number|school|url|address)\s*=\s*[{"]/i.test(piece))return null;}   /* değer, sonraki alanları yutmuş: parantez kapanmıyor demektir */
+      else if(t[p]==='"'){let q=p+1,d=0;
+        while(q<t.length&&!(t[q]==='"'&&d===0)){if(t[q]==='\\')q++;else if(t[q]==='{')d++;else if(t[q]==='}')d--;q++;}
+        if(q>=t.length)return null;piece=t.slice(p+1,q);p=q+1;}
+      else{const m=t.slice(p).match(/^[^,}#)\s]+/);if(!m)return null;piece=(m[0] in strs)?strs[m[0]]:m[0];p+=m[0].length;}
+      v+=piece;
+      const h=t.slice(p).match(/^\s*#/);if(h)p+=h[0].length;else break;
+    }
+    return[v,p];
+  };
   while((i=t.indexOf('@',i))>=0){
     const m=t.slice(i).match(/^@(\w+)\s*([{(])/);if(!m){i++;continue;}
     const type=m[1].toLowerCase();let p=i+m[0].length;
-    if(['comment','string','preamble'].includes(type)){i=p;continue;}
-    const kEnd=t.indexOf(',',p);if(kEnd<0)break;const ekey=t.slice(p,kEnd).trim();p=kEnd+1;const f={};
+    if(type==='comment'||type==='preamble'){i=p;continue;}
+    if(type==='string'){const mm=t.slice(p).match(/^\s*([\w-]+)\s*=\s*/);
+      if(mm){const r=readVal(p+mm[0].length);if(r){strs[mm[1]]=r[0];i=r[1];continue;}}i=p;continue;}
+    const kEnd=t.indexOf(',',p);if(kEnd<0){out.skipped.push({line:lineOf(i),why:'anahtar bulunamadı'});break;}
+    const ekey=t.slice(p,kEnd).trim();p=kEnd+1;const f={};let bad=false;
     for(;;){
       const mm=t.slice(p).match(/^\s*([\w-]+)\s*=\s*/);
       if(!mm){const c=t.slice(p).match(/^\s*,?\s*[})]/);if(c)p+=c[0].length;break;}
-      p+=mm[0].length;let v='';
-      if(t[p]==='{'){let d=0,q=p;do{if(t[q]==='{')d++;else if(t[q]==='}')d--;q++;}while(d>0&&q<t.length);v=t.slice(p+1,q-1);p=q;}
-      else if(t[p]==='"'){let q=p+1;while(q<t.length&&!(t[q]==='"'&&t[q-1]!=='\\'))q++;v=t.slice(p+1,q);p=q+1;}
-      else{const q=t.slice(p).search(/[,}]/);v=t.slice(p,p+q).trim();p+=q;}
-      f[mm[1].toLowerCase()]=v;
+      p+=mm[0].length;const r=readVal(p);
+      if(!r){bad=true;break;}
+      f[mm[1].toLowerCase()]=r[0];p=r[1];
       const c=t.slice(p).match(/^\s*,/);if(c)p+=c[0].length;
     }
+    if(bad){out.skipped.push({line:lineOf(i),key:ekey,why:'parantezler kapanmıyor'});
+      const nx=t.slice(p).search(NEXT);i=nx<0?t.length:p+nx;continue;}
     i=p;
-    {const it=bibItem(type,f);if(KEY_OK.test(ekey))it.key=ekey;out.push(it);}
+    const it=bibItem(type,f);if(KEY_OK.test(ekey))it.key=ekey;out.push(it);
   }
   return out;
 }
@@ -660,12 +726,13 @@ function parseRis(t){
   for(const line of t.split(/\r?\n/)){
     const m=line.match(/^([A-Z][A-Z0-9])\s{1,2}-\s?(.*)$/);if(!m)continue;
     const [,tag,val]=[0,m[1],m[2].trim()];
-    if(tag==='TY'){r={ty:val,AU:[],ED:[]};continue;}
+    if(tag==='TY'){if(r)out.push(risItem(r));r={ty:val,AU:[],ED:[]};continue;}
     if(!r)continue;
     if(tag==='ER'){out.push(risItem(r));r=null;continue;}
     if(tag==='AU'||tag==='A1')r.AU.push(val);else if(tag==='ED'||tag==='A2')r.ED.push(val);
     else if(!(tag in r))r[tag]=val;
   }
+  if(r)out.push(risItem(r));
   return out;
 }
 function risItem(r){
@@ -738,6 +805,7 @@ function importText(name,text,target){
     else items=parseCsl(j);
   }else if(n.endsWith('.ris')||/^\s*TY\s{1,2}-/m.test(text))items=parseRis(text);
   else items=parseBib(text);
+  const skipped=items.skipped||[];
   items=items.map(cleanWork).filter(Boolean);
   let add=0,dup=0,tid=typeof target==='string'?target:null;
   for(const w of items){
@@ -749,7 +817,7 @@ function importText(name,text,target){
     else if(target){if(!tid)tid=target();addToCol(t,tid);}
     if(same)dup++;else{lib.push(w);add++;}
   }
-  return{add,dup,total:items.length,colId:tid};
+  return{add,dup,total:items.length,colId:tid,skipped};
 }
 
 /* ---------- LaTeX: kalıcı atıf anahtarları ve güvenli BibTeX ---------- */
@@ -907,11 +975,11 @@ $('#copyBib').onclick=async()=>{const el=$('#bibOut');
 function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click();}
 $('#expJson').onclick=()=>dl('kutuphane.json',JSON.stringify(lib.map(w=>({...w,cols:undefined,colNames:(w.cols||[]).map(colName).filter(Boolean)})),null,1),'application/json');
 $('#expBib').onclick=()=>dl('kutuphane.bib',bibText($('#bibAscii').checked),'text/plain;charset=utf-8');
-$('#imp').onchange=async e=>{let a=0,d=0,bad=[];
+$('#imp').onchange=async e=>{let a=0,d=0,bad=[],sk=[];
   let lastCol=null;
-  for(const f of e.target.files){try{const r=importText(f.name,await readFileSmart(f),isCustom()?activeCol:()=>newCol(f.name.replace(/\.[^.]+$/,'')).id);a+=r.add;d+=r.dup;if(r.colId)lastCol=r.colId;}catch(err){bad.push(f.name);}}
+  for(const f of e.target.files){try{const r=importText(f.name,await readFileSmart(f),isCustom()?activeCol:()=>newCol(f.name.replace(/\.[^.]+$/,'')).id);a+=r.add;d+=r.dup;sk.push(...(r.skipped||[]).map(x=>f.name+': '+(x.key?x.key+' ':'')+'(satır '+x.line+') '+x.why));if(r.colId)lastCol=r.colId;}catch(err){bad.push(f.name);}}
   e.target.value='';if(lastCol&&!isCustom())activeCol=lastCol;save();render();
-  toast(`${a} kaynak eklendi`+(d?`, ${d} tanesi zaten vardı`:'')+(lastCol?` · “${colName(lastCol)}” koleksiyonunda`:'')+(bad.length?`\nOkunamadı: ${bad.join(', ')}`:''));};
+  toast(`${a} kaynak eklendi`+(d?`, ${d} tanesi zaten vardı`:'')+(lastCol?` · “${colName(lastCol)}” koleksiyonunda`:'')+(sk.length?`\n⚠ ${sk.length} kayıt atlandı (biçimi bozuk): ${sk.slice(0,3).join('; ')}${sk.length>3?'…':''}`:'')+(bad.length?`\nOkunamadı: ${bad.join(', ')}`:''));};
 $('#structBtn').onclick=async()=>{const b=$('#structBtn');b.disabled=true;b.textContent='Ayrıştırılıyor…';try{const n=await structureRaw();render();toast(n+' kaynak ayrıştırıldı. Kontrol et: yapay zeka hata yapabilir.');}catch(err){toast('Ayrıştırılamadı: '+err.message+'\n(PDF\'e Sor sekmesinde bir model seçili ve çalışır olmalı.)');}b.disabled=false;render();};
 $('#expRis').onclick=()=>dl('kutuphane.ris',lib.map(w=>{const T={article:'JOUR',book:'BOOK',chapter:'CHAP',thesis:'THES',other:'GEN'}[tp(w)];const pg=(w.pages||'').split('–');
   return [`TY  - ${T}`,...w.authors.map(a=>'AU  - '+a.replace(/[{}]/g,'')),...(w.editors||[]).map(a=>'ED  - '+a),`TI  - ${w.title}`,w.journal&&`T2  - ${w.journal}`,`PY  - ${w.year}`,w.volume&&`VL  - ${w.volume}`,w.issue&&`IS  - ${w.issue}`,pg[0]&&`SP  - ${pg[0]}`,pg[1]&&`EP  - ${pg[1]}`,w.doi&&`DO  - ${w.doi}`,w.url&&`UR  - ${w.url}`,w.publisher&&`PB  - ${w.publisher}`,w.place&&`CY  - ${w.place}`,'ER  - '].filter(Boolean).join('\n');}).join('\n\n'),'text/plain');
