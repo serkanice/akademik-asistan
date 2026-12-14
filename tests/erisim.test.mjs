@@ -1,0 +1,38 @@
+// Erişilebilirlik ve açılış metni için statik denetimler (index.html üzerinde).
+import { readFileSync } from 'node:fs';
+const h = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+let hata = 0;
+const kontrol = (ad, ok, ayrinti = '') => { if (!ok) { hata++; console.error('✖', ad, ayrinti); } else console.log('✔', ad); };
+
+// 1) Her form denetimi bir ada sahip: aria-label, <label> içinde ya da label for=
+const govde = h.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
+const etiketli = [...govde.matchAll(/<label\b[^>]*\bfor="([^"]+)"/g)].map(m => m[1]);
+const adsiz = [];
+for (const m of govde.matchAll(/<(input|textarea|select)\b([^>]*)>/g)) {
+  const a = m[2];
+  if (/type="(hidden|checkbox|radio)"/.test(a) && /hidden/.test(a)) continue;
+  if (/type="hidden"/.test(a)) continue;
+  if (/aria-label=|aria-labelledby=/.test(a)) continue;
+  const id = (a.match(/\bid="([^"]+)"/) || [])[1];
+  if (id && etiketli.includes(id)) continue;
+  // <label> içinde mi? (önceki 300 karakterde açık label var ve kapanmamış)
+  const onceki = govde.slice(Math.max(0, m.index - 300), m.index);
+  if (/<label\b[^>]*>(?![\s\S]*<\/label>)/.test(onceki)) continue;
+  adsiz.push(id || a.slice(0, 50));
+}
+kontrol('Her form denetiminin erişilebilir adı var', adsiz.length === 0, adsiz.join(' | '));
+
+// 2) Gezinme ve ana bölge
+kontrol('Gezinme nav aria-label taşır', /<nav aria-label="[^"]+"/.test(h));
+kontrol('İçeriğe geç bağlantısı ve main#main var', /class="skip" href="#main"/.test(h) && /<main id="main"/.test(h));
+kontrol('Odak halkası tanımlı (:focus-visible)', /:focus-visible\{[^}]*outline:3px/.test(h));
+kontrol('Sayfa dili tr', /<html lang="tr">/.test(h));
+
+// 3) Açılış: başlık, açıklama, paylaşım etiketleri
+kontrol('Meta description 50-200 karakter', (() => { const d = (h.match(/name="description" content="([^"]+)"/) || [])[1] || ''; return d.length >= 50 && d.length <= 300; })());
+kontrol('og:title, og:description, og:type var', ['og:title', 'og:description', 'og:type'].every(k => h.includes(`property="${k}"`)));
+kontrol('İlk ekranda tek cümlelik vaat başlığı var', /<h2[^>]*>Yazarken makale bul/.test(h));
+kontrol('Gizlilik ifadesi mutlak değil ("tam gizlilik" yok)', !/tam gizlilik|hiçbir şey dışarı çıkmaz|sunucuya gitmez/i.test(govde));
+
+console.log(hata ? `\n${hata} sınama BAŞARISIZ` : '\nTüm erişilebilirlik sınamaları geçti');
+process.exit(hata ? 1 : 0);

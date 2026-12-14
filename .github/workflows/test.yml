@@ -18,3 +18,5 @@ jobs:
         run: node tests/stiller.test.mjs
       - name: Atıf doğruluğu ve ayrıştırıcı sınamaları
         run: node tests/atif.test.mjs
+      - name: Erişilebilirlik ve açılış denetimleri
+        run: node tests/erisim.test.mjs

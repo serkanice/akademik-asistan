@@ -1,6 +1,11 @@
 # Sürüm notları / Changelog
 
-## Yayınlanmamış: atıf doğruluğu
+## Yayınlanmamış: erişilebilirlik ve açılış
+- **Erişilebilirlik:** Tüm giriş alanlarına ekran okuyucu adı verildi; "İçeriğe geç" bağlantısı, gezinmede `aria-current`, görünür klavye odak halkası (≥3:1) ve daha koyu ikincil metin rengi (≥5,9:1). Bölüm değişince odak yeni bölümün başlığına gidiyor.
+- **Açılış:** Sayfa başlığı ve açıklaması, paylaşım önizlemesi (Open Graph) ve ilk ekranda tek cümlelik vaat. Gizlilik ifadesi doğru: yazılar tarayıcıda kalır, arama terimleri OpenAlex'e, yapay zeka açıksa ilgili metin seçilen sağlayıcıya gider.
+- Statik denetimler `tests/erisim.test.mjs` içinde, CI'da çalışır.
+
+## Yayınlanmış: atıf doğruluğu
 - **Yazar adları:** "Ludwig van Beethoven" artık APA'da "van Beethoven, L.", Chicago/MLA'da "Beethoven, Ludwig van"; "Jean-Paul Sartre" → "J.-P."; "Smith, Jr., John" → "Smith, J., Jr."; "Vincent Van Gogh" soyadın parçası sayılır. Atıf anahtarı önek olmadan soyadla üretilir.
 - **Boş alanlar:** Yazarsız kaynaklar başlıkla başlıyor (metin içi atıfta da kısa başlık); yazarsız/DOI'siz/dergisiz kaynaklarda artık başta nokta, çift noktalama ya da "undefined" çıkmıyor (23.040 alan kombinasyonuyla taranıyor). Başlık "?" ile bitiyorsa ikinci nokta eklenmiyor.
 - **Stil düzeltmeleri:** Chicago'da 10'dan çok yazarda ilk 7 + "et al."; İSNAD bölüm sayfa aralığı makaleyle tutarlı (kısa tire); Chicago tez ("PhD diss.") çift nokta.

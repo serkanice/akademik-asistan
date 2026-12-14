@@ -4,11 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net data:; img-src 'self' data: blob:; connect-src https: http:; worker-src blob: https://cdn.jsdelivr.net; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Akademik Asistan – Ücretsiz Literatür, Kütüphane ve Kaynakça</title>
+<title>Akademik Asistan – Ücretsiz makale bul, atıf ve kaynakça (APA, İSNAD)</title>
+<meta name="description" content="Hesapsız ve ücretsiz: yazarken makale bul, tek tıkla atıf koy, kaynakçan APA, İSNAD, MLA, Chicago, Harvard ve IEEE'de kendiliğinden hazırlansın. Zotero ve Mendeley'den aktar. Verilerin tarayıcında kalır.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Akademik Asistan – ücretsiz makale bul, atıf ve kaynakça">
+<meta property="og:description" content="Hesapsız, ücretsiz. Yazarken makale bul, atıf koy, kaynakça kendiliğinden hazır: APA, İSNAD, MLA, Chicago, Harvard, IEEE. Zotero/Mendeley'den aktar.">
+<meta property="og:locale" content="tr_TR">
+<meta name="theme-color" content="#2f5fd0">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" onload="render()"></script>
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2330;--mut:#667085;--line:#e3e6ec;--acc:#2f5fd0;--acc2:#e8eefc;--ok:#1a7f4b;--warn:#b54708}
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2330;--mut:#556070;--line:#e3e6ec;--acc:#2f5fd0;--acc2:#e8eefc;--ok:#1a7f4b;--warn:#b54708}
 *{box-sizing:border-box}
 html{font-size:16px}
 body{margin:0;font:1rem/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
@@ -23,6 +29,9 @@ nav button.on,.gear.on{background:var(--acc2);color:var(--acc);font-weight:600}
 .sp{flex:1}
 select,input[type=text],input[type=password],textarea{font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;color:var(--ink);max-width:100%}
 select:focus,input:focus,textarea:focus{outline:2px solid #b8c9f5;outline-offset:1px}
+:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:8px;background:#1d4ed8;color:#fff;padding:8px 14px;border-radius:8px;z-index:20}.skip:focus{left:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 button.b{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:9px 15px;cursor:pointer;font:inherit}
 button.b:hover:not(:disabled){filter:brightness(1.08)}
 button.b:disabled{opacity:.55;cursor:default}
@@ -80,24 +89,27 @@ footer a{color:var(--mut)}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">İçeriğe geç</a>
 <header><div class="bar">
   <span class="logo">📚 Akademik Asistan</span>
-  <nav>
-    <button data-v="write" class="on">✍️ Yaz</button>
+  <nav aria-label="Bölümler">
+    <button data-v="write" class="on" aria-current="page">✍️ Yaz</button>
     <button data-v="sources">📚 Kaynaklarım <span id="cnt" class="badge"></span></button>
     <button data-v="ask">💬 PDF'e Sor</button>
   </nav>
   <span class="sp"></span>
-  <button class="gear" data-v="settings" title="Ayarlar">⚙️ Ayarlar</button>
+  <button class="gear" data-v="settings" title="Ayarlar" aria-label="Ayarlar">⚙️ Ayarlar</button>
 </div></header>
 
-<main>
+<main id="main" tabindex="-1">
 <div class="warnbox" id="storeWarn" role="alert" style="display:none">⚠ Tarayıcı bu cihaza kaydetmiyor (gizli pencere ya da dolu depo olabilir). Sekmeyi kapatırsan yazdıkların kaybolur. <button class="b s" id="storeBk" type="button">Şimdi yedekle</button></div>
 
 <!-- ============ YAZ ============ -->
 <section id="write" class="view on">
   <div class="warnbox" id="bkStrip" role="status" style="display:none"><span id="bkStripTxt"></span> <button class="b s" id="bkStripBtn" type="button">Yedekle</button></div>
   <div class="card guide" id="guide">
+    <h2 style="margin:0 0 2px;font-size:1.15rem">Yazarken makale bul, atıfın ve kaynakçan kendiliğinden hazır olsun.</h2>
+    <p class="note" style="margin:0 0 8px">Ücretsiz, hesap yok. APA, İSNAD, MLA, Chicago, Harvard ve IEEE. Zotero ve Mendeley'den aktarabilirsin. Yazdıkların ve kaynakların tarayıcında kalır; makale ararken yalnızca arama terimleri OpenAlex'e gider (yapay zekayı sen açarsan ilgili metin seçtiğin sağlayıcıya da gider).</p>
     <b>Nasıl kullanılır? 3 kolay adım</b>
     <ol>
       <li><b>Yaz:</b> Aşağıdaki kutuya yazmaya başla.</li>
@@ -110,13 +122,13 @@ footer a{color:var(--mut)}
   <div class="toolbar">
     <button class="b" id="suggBtn" title="İmleç bir cümledeyse onu, metin seçiliyse seçileni kullanır">🔎 Kaynak öner</button>
     <span class="grp">
-      <select id="colPick" title="Hangi koleksiyondan atıf ekleneceği ve yeni kaynakların nereye gireceği" style="display:none"></select>
-      <select id="pick" title="Kaynaklarımdan seç"></select>
+      <select aria-label="Koleksiyon seç" id="colPick" title="Hangi koleksiyondan atıf ekleneceği ve yeni kaynakların nereye gireceği" style="display:none"></select>
+      <select aria-label="Eklenecek kaynağı seç" id="pick" title="Kaynaklarımdan seç"></select>
       <button class="b g" id="ins">＋ Atıf ekle</button>
     </span>
     <span class="sp"></span>
     <label class="meta">Atıf stili
-      <select id="style">
+      <select aria-label="Atıf stili" id="style">
         <option value="apa">APA 7</option>
         <option value="isnad">İSNAD (dipnot)</option>
         <option value="mla">MLA 9</option>
@@ -127,7 +139,7 @@ footer a{color:var(--mut)}
     </label>
     <button class="b g" id="copyDoc" title="Biçimli metni Word'e yapıştırmak için kopyalar">📋 Kopyala</button>
     <button class="b g" id="pdfBtn2" title="Sayfa düzeni Ayarlar'daki şablona göre">📄 PDF</button>
-    <select id="dlSel" title="Metni ya da tüm projeyi indir"><option value="">⬇ İndir…</option><option value="txt">Ham metin (.txt)</option><option value="html">Biçimli metin (.html; Word / LibreOffice'te açılır)</option><option value="all">Tüm proje yedeği (.json)</option></select>
+    <select aria-label="İndir" id="dlSel" title="Metni ya da tüm projeyi indir"><option value="">⬇ İndir…</option><option value="txt">Ham metin (.txt)</option><option value="html">Biçimli metin (.html; Word / LibreOffice'te açılır)</option><option value="all">Tüm proje yedeği (.json)</option></select>
   </div>
   <input type="checkbox" id="suggAI" checked hidden>
 
@@ -150,8 +162,8 @@ footer a{color:var(--mut)}
   </div>
 
   <div class="grid">
-    <textarea id="doc" placeholder="Buraya yazmaya başla…&#10;&#10;İpucu: formüller $...$ arasına yazılır, yukarıdaki düğmeler örnek ekler."></textarea>
-    <div class="card prev" id="prev"></div>
+    <textarea aria-label="Yazı alanı" id="doc" placeholder="Buraya yazmaya başla…&#10;&#10;İpucu: formüller $...$ arasına yazılır, yukarıdaki düğmeler örnek ekler."></textarea>
+    <div class="card prev" id="prev" role="region" aria-label="Önizleme"></div>
   </div>
   <details class="more"><summary>Daha fazla bilgi</summary>
     <div class="note">Atıflar metinde <code>{{kaynakadı}}</code> biçiminde görünür; sağdaki önizleme onları seçili stile göre atıf, dipnot ve kaynakçaya çevirir. Stili değiştirince hepsi güncellenir. Formüller LaTeX ile yazılır: satır içi <code>$E=mc^2$</code>, ayrı satırda <code>$$\frac{a}{b}$$</code> (otomatik numaralanır; numara istemiyorsan <code>\nonumber</code> ekle). Göndermek için formüle <code>\label{pisagor}</code> ekle, metinde <code>\eqref{pisagor}</code> yaz. Metin bu tarayıcıda otomatik kaydedilir.</div>
@@ -163,7 +175,7 @@ footer a{color:var(--mut)}
   <div id="search" class="card">
     <h2>Makale bul</h2>
     <div class="row">
-      <input type="text" id="q" class="big" placeholder="Konunu yaz: örn. dijital okuryazarlık ve öğretmen eğitimi">
+      <input aria-label="Aranacak konu" type="text" id="q" class="big" placeholder="Konunu yaz: örn. dijital okuryazarlık ve öğretmen eğitimi">
       <button class="b big" id="go">Ara</button>
     </div>
     <div class="row" style="margin-top:8px">
@@ -174,7 +186,7 @@ footer a{color:var(--mut)}
     </div>
     <details class="more"><summary>Filtreler</summary>
       <div class="row" style="margin-top:6px">
-        <select id="sort">
+        <select aria-label="Sıralama" id="sort">
           <option value="relevance_score:desc">Konuya uygunluk</option>
           <option value="cited_by_count:desc">En çok atıf alan</option>
           <option value="publication_date:desc">En yeni</option>
@@ -191,14 +203,14 @@ footer a{color:var(--mut)}
     <div class="row" style="justify-content:space-between">
       <h2 style="margin:0">Kaynaklarım</h2>
       <span class="row">
-        <label class="b g" style="cursor:pointer" title="Zotero, Mendeley, EndNote: .bib, .ris, CSL .json. Ayrıca bir LaTeX/SWP belgesinin .tex dosyası: içindeki \\bibitem listesi aktarılır">📥 Zotero / Mendeley'den aktar<input type="file" id="imp" accept=".json,.bib,.ris,.tex,.txt" multiple hidden></label>
+        <label class="b g" style="cursor:pointer" title="Zotero, Mendeley, EndNote: .bib, .ris, CSL .json. Ayrıca bir LaTeX/SWP belgesinin .tex dosyası: içindeki \\bibitem listesi aktarılır">📥 Zotero / Mendeley'den aktar<input aria-label="Kaynak dosyası seç" type="file" id="imp" accept=".json,.bib,.ris,.tex,.txt" multiple hidden></label>
         <button class="b g" id="structBtn" style="display:none" title="Seçili yapay zeka modeli ile serbest metin kaynakları yazar/başlık/dergi/yıl alanlarına ayırır">Yapay zekayla ayrıştır</button>
       </span>
     </div>
     <div class="chips" id="colBar" style="margin-top:10px"></div>
     <div id="libList" style="margin-top:6px"></div>
     <div class="row" style="margin-top:8px">
-      <input type="text" id="doi" placeholder="DOI ile ekle (örn. 10.1038/nature14539)" style="max-width:360px">
+      <input aria-label="DOI ile kaynak ekle" type="text" id="doi" placeholder="DOI ile ekle (örn. 10.1038/nature14539)" style="max-width:360px">
       <button class="b g" id="addDoi">Ekle</button>
     </div>
     <details class="more"><summary>Nasıl aktarırım? (Zotero / Mendeley)</summary>
@@ -231,11 +243,11 @@ footer a{color:var(--mut)}
     <h2>PDF'e soru sor</h2>
     <div class="note" id="askHint" style="display:none;margin-bottom:8px"></div>
     <div class="row">
-      <input type="file" id="pdf" accept=".pdf">
+      <input aria-label="PDF dosyası seç" type="file" id="pdf" accept=".pdf">
       <span class="note" id="pinfo">Bir PDF seç (metin bu bilgisayarda çıkarılır).</span>
     </div>
-    <div class="row" style="margin-top:8px"><select id="useAbs" style="max-width:340px"></select><span class="note">PDF yoksa kaynaklarından birinin özetini kullanabilirsin.</span></div>
-    <div class="row" style="margin-top:12px"><input type="text" id="qq" class="big" placeholder="PDF hakkında sorunu yaz"><button class="b big" id="askBtn">Sor</button></div>
+    <div class="row" style="margin-top:8px"><select aria-label="PDF yerine kullanılacak kaynak" id="useAbs" style="max-width:340px"></select><span class="note">PDF yoksa kaynaklarından birinin özetini kullanabilirsin.</span></div>
+    <div class="row" style="margin-top:12px"><input aria-label="PDF hakkında soru" type="text" id="qq" class="big" placeholder="PDF hakkında sorunu yaz"><button class="b big" id="askBtn">Sor</button></div>
     <div id="ans" class="prev" style="min-height:80px;margin-top:10px;white-space:pre-wrap"></div>
   </div>
 </section>
@@ -246,7 +258,7 @@ footer a{color:var(--mut)}
     <h2>Yapay zeka <span class="tag">isteğe bağlı</span></h2>
     <div class="note" style="margin-bottom:8px">Daha iyi kaynak önerisi, PDF'e soru sorma ve şablon okuma için. <b>Kapalıyken de uygulama çalışır.</b> Bir seçenek seç; gerisini ekranda yönlendiriyorum.</div>
     <div class="row">
-      <select id="preset">
+      <select aria-label="Yapay zeka sağlayıcısı" id="preset">
         <option value="none">Kullanma (varsayılan)</option>
         <optgroup label="İnternet (API anahtarı gerekir)">
           <option value="anthropic">Anthropic (Claude)</option>
@@ -265,11 +277,11 @@ footer a{color:var(--mut)}
     </div>
     <div id="aiFields">
       <div class="row" style="margin-top:8px">
-        <input type="text" id="aurl" placeholder="Adres" style="max-width:300px">
-        <input type="password" id="akeyLLM" placeholder="API anahtarı" autocomplete="off" style="max-width:240px">
+        <input aria-label="Yapay zeka sunucu adresi" type="text" id="aurl" placeholder="Adres" style="max-width:300px">
+        <input aria-label="Yapay zeka API anahtarı" type="password" id="akeyLLM" placeholder="API anahtarı" autocomplete="off" style="max-width:240px">
       </div>
       <div class="row" style="margin-top:8px">
-        <input type="text" id="amodel" list="mlist" placeholder="Model adı" style="max-width:300px"><datalist id="mlist"></datalist>
+        <input aria-label="Model adı" type="text" id="amodel" list="mlist" placeholder="Model adı" style="max-width:300px"><datalist id="mlist"></datalist>
         <button class="b g s" id="alist">Modelleri listele</button>
         <button class="b g s" id="atest">Dene</button>
         <label class="meta"><input type="checkbox" id="akeep"> Anahtarı bu tarayıcıda hatırla</label>
@@ -282,7 +294,7 @@ footer a{color:var(--mut)}
   <div class="card">
     <h2>Makale arama (OpenAlex) <span class="tag">isteğe bağlı</span></h2>
     <div class="note" style="margin-bottom:8px">Ücretsiz çalışır. Günlük kullanım sınırı dolarsa ya da çok kullanırsan, kendi ücretsiz anahtarını al ve buraya yapıştır: <a href="https://openalex.org/settings/api" target="_blank" rel="noopener">anahtar al</a>. Yazmaya, kaynaklarına ve atıflara bu sınır etki etmez.</div>
-    <input type="password" id="akey" placeholder="OpenAlex API anahtarı" autocomplete="off" style="max-width:340px">
+    <input aria-label="OpenAlex API anahtarı" type="password" id="akey" placeholder="OpenAlex API anahtarı" autocomplete="off" style="max-width:340px">
   </div>
 
   <details class="card" id="flowCard"><summary><b>Verilerim nereye gidiyor?</b></summary>
@@ -298,7 +310,7 @@ footer a{color:var(--mut)}
     <div class="note" style="margin-bottom:8px">Metnin, kaynakların ve koleksiyonların <b>yalnızca bu tarayıcıda</b> saklanır; tarayıcı verilerini temizlersen ya da başka bir bilgisayara geçersen kaybolur. Arada bir yedek al.</div>
     <div class="row">
       <button class="b" id="bkAll">💾 Tüm projeyi yedekle</button>
-      <label class="b g" style="cursor:pointer">📂 Yedekten geri yükle<input type="file" id="bkLoad" accept=".json" hidden></label>
+      <label class="b g" style="cursor:pointer">📂 Yedekten geri yükle<input aria-label="Yedek dosyası seç" type="file" id="bkLoad" accept=".json" hidden></label>
       <span class="note" id="bkInfo"></span>
     </div>
     <div class="note" style="margin-top:6px">Yedek; metni, kaynakları, koleksiyonları, atıf stilini ve sayfa düzenini içerir. <b>API anahtarların yedeğe girmez.</b></div>
@@ -307,7 +319,7 @@ footer a{color:var(--mut)}
   <div class="card" id="tpl">
     <h2>Sayfa düzeni (tez / dergi şablonu) <span class="tag">isteğe bağlı</span></h2>
     <div class="note" style="margin-bottom:8px">Enstitünün veya derginin yazım kılavuzunu (<b>.docx</b>, <b>.pdf</b> ya da <b>.tex</b>) seç; kenar boşlukları, yazı tipi, punto ve satır aralığı otomatik doldurulur. Yazılı kuralları okumak için bir yapay zeka seçilmiş olmalı.</div>
-    <div class="row"><input type="file" id="tfile" accept=".docx,.pdf,.tex,.txt"><label class="meta"><input type="checkbox" id="useLLM" checked> Yazılı kuralları yapay zeka ile de oku</label></div>
+    <div class="row"><input aria-label="Şablon dosyası seç" type="file" id="tfile" accept=".docx,.pdf,.tex,.txt"><label class="meta"><input type="checkbox" id="useLLM" checked> Yazılı kuralları yapay zeka ile de oku</label></div>
     <div id="tres" class="note" style="margin-top:10px;white-space:pre-wrap"></div>
     <details class="more" open><summary>Değerler (elle de düzenleyebilirsin)</summary>
       <div class="grid" id="tplForm" style="gap:8px 16px;margin-top:8px">
@@ -322,13 +334,13 @@ footer a{color:var(--mut)}
     </details>
     <details class="more"><summary>Kapak bilgileri</summary>
       <div class="grid" id="tpForm2" style="gap:8px;margin-top:8px">
-        <input type="text" data-k="uni" placeholder="Üniversite">
-        <input type="text" data-k="inst" placeholder="Enstitü">
-        <input type="text" data-k="ttl" placeholder="Tez / makale başlığı">
-        <input type="text" data-k="kind" placeholder="Tür (örn. Yüksek Lisans Tezi)">
-        <input type="text" data-k="auth" placeholder="Yazar">
-        <input type="text" data-k="adv" placeholder="Danışman">
-        <input type="text" data-k="year" placeholder="Yıl / şehir">
+        <input type="text" data-k="uni" aria-label="Üniversite" placeholder="Üniversite">
+        <input type="text" data-k="inst" aria-label="Enstitü" placeholder="Enstitü">
+        <input type="text" data-k="ttl" aria-label="Tez / makale başlığı" placeholder="Tez / makale başlığı">
+        <input type="text" data-k="kind" aria-label="Tür (örn. Yüksek Lisans Tezi)" placeholder="Tür (örn. Yüksek Lisans Tezi)">
+        <input type="text" data-k="auth" aria-label="Yazar" placeholder="Yazar">
+        <input type="text" data-k="adv" aria-label="Danışman" placeholder="Danışman">
+        <input type="text" data-k="year" aria-label="Yıl / şehir" placeholder="Yıl / şehir">
       </div>
     </details>
     <div class="row" style="margin-top:12px"><button class="b" id="pdfBtn">📄 PDF olarak kaydet</button><span class="note">Açılan pencerede yazıcı olarak “PDF olarak kaydet”i seç.</span></div>
@@ -406,9 +418,10 @@ function toast(msg,act){
   t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),act?8000:3200);
 }
 function goto(v){
-  document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+  document.querySelectorAll('[data-v]').forEach(x=>{const on=x.dataset.v===v;x.classList.toggle('on',on);if(on)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));
   render();window.scrollTo(0,0);
+  const h=document.querySelector('#'+v+' h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}
 }
 window.goto=goto;
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>goto(b.dataset.v));
