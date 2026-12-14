@@ -43,5 +43,10 @@ kontrol('Masaüstünde geçiş düğmeleri gizli', /\.seg\{display:none\}/.test(
 kontrol('Yunan harfleri düğmesi paneli açar (aria-expanded/controls)', /id="greekBtn" aria-expanded="false" aria-controls="greekPanel"/.test(h) && /id="greekPanel"[^>]*hidden/.test(h));
 kontrol('Seçicide 26 küçük ve 10 büyük harf tanımlı', (h.match(/\['[α-ωϵϑϕ]','[a-zA-Z]+','/g) || []).length === 26 && (h.match(/\['[Α-Ω]','[A-Za-z]+','/g) || []).length === 10);
 
+// 6) Geri/ileri alma: yerel yığını bozmayan ekleme ve düğmeler
+kontrol('Geri/ileri düğmeleri kısayolu ipucu olarak taşır', /id="undoBtn"[^>]*title="Geri al \(Ctrl\+Z\)"/.test(h) && /id="redoBtn"[^>]*Ctrl\+Y/.test(h));
+const gov = h.slice(h.indexOf('<script>'));
+kontrol('Metne ekleme yalnızca docInsert üzerinden (yerel geri alma korunur)', !/t\.value=t\.value\.slice\(0,(s|a|pos)\)\+(tok|x)/.test(gov.replace(/function docInsert[\s\S]*?\n\}\n/, '')));
+
 console.log(hata ? `\n${hata} sınama BAŞARISIZ` : '\nTüm erişilebilirlik sınamaları geçti');
 process.exit(hata ? 1 : 0);

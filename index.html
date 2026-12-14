@@ -129,6 +129,7 @@ footer a{color:var(--mut)}
       <button class="b g" id="ins">＋ Atıf ekle</button>
     </span>
     <span class="sp"></span>
+    <span class="grp" role="group" aria-label="Geri al / ileri al"><button class="b g" id="undoBtn" type="button" title="Geri al (Ctrl+Z)" aria-label="Geri al">↶ Geri</button><button class="b g" id="redoBtn" type="button" title="İleri al (Ctrl+Y ya da Ctrl+Shift+Z)" aria-label="İleri al">↷ İleri</button></span>
     <label class="meta">Atıf stili
       <select aria-label="Atıf stili" id="style">
         <option value="apa">APA 7</option>
@@ -967,16 +968,24 @@ function renderPrev(text){
 }
 /* atıf yer tutucusu; kelimeye bitişikse araya boşluk koy */
 const citTok=(v,pos,k)=>(pos>0&&!/[\s(\[{]/.test(v[pos-1])?' ':'')+`{{${k}}}`;
+const undoRedo=c=>{if(innerWidth<=860&&$('#write .grid').dataset.pane==='prev')setPane('write');$('#doc').focus();let ok=false;try{ok=document.execCommand(c);}catch{}if(!ok)toast('Geri alınacak bir şey yok.');};
+$('#undoBtn').onclick=()=>undoRedo('undo');$('#redoBtn').onclick=()=>undoRedo('redo');
 const setPane=v=>{const g=document.querySelector('#write .grid');g.dataset.pane=v;$('#paneW').setAttribute('aria-pressed',v==='write');$('#panePrev').setAttribute('aria-pressed',v==='prev');if(v==='prev')$('#doc').oninput({target:$('#doc')});};
 $('#paneW').onclick=()=>setPane('write');$('#panePrev').onclick=()=>setPane('prev');
 $('#colPick').onchange=e=>setCol(e.target.value);
+/* Metne ekleme: tarayıcının yerel geri alma yığınını korur (Ctrl+Z / Ctrl+Y çalışır) */
+function docInsert(a,z,text){
+  const t=$('#doc');t.focus();t.setSelectionRange(a,z);
+  let ok=false;try{ok=document.execCommand('insertText',false,text);}catch{}
+  if(!ok){t.value=t.value.slice(0,a)+text+t.value.slice(z);t.selectionStart=t.selectionEnd=a+text.length;t.oninput({target:t});}   /* yedek yol: geri alma yığını sıfırlanır */
+}
 $('#doc').oninput=e=>{LS.setItem('doc',e.target.value);$('#prev').innerHTML=renderPrev(e.target.value)||'<span class="meta">Önizleme burada görünür.</span>';};
 $('#ins').onclick=()=>{
   if(innerWidth<=860)setPane('write');
   const w=lib.find(x=>x.id===$('#pick').value);
   if(!w){toast('Önce Kaynaklarım sekmesinden bir kaynak ekle.',{label:'Kaynaklarıma git',fn:()=>goto('sources')});return;}
   ensureKeys();const k=w.key||w.id,t=$('#doc'),s=t.selectionStart,tok=citTok(t.value,s,k);
-  t.value=t.value.slice(0,s)+tok+t.value.slice(t.selectionEnd);t.focus();t.selectionStart=t.selectionEnd=s+tok.length;t.oninput({target:t});
+  docInsert(s,t.selectionEnd,tok);
 };
 $('#copyDoc').onclick=async()=>{const el=$('#prev');
   try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([el.innerHTML],{type:'text/html'}),'text/plain':new Blob([el.innerText],{type:'text/plain'})})]);}
@@ -1215,9 +1224,9 @@ window.useSugg=id=>{
   ensureKeys();const k=w.key||w.id;
   const t=$('#doc'),pos=Math.min(suggAt,t.value.length);
   const tok=citTok(t.value,pos,k);
-  t.value=t.value.slice(0,pos)+tok+t.value.slice(pos);
-  t.focus();t.selectionStart=t.selectionEnd=pos+tok.length;suggAt=t.selectionEnd;suggUsed.add(id);
-  t.oninput({target:t});render();$('#suggList').innerHTML=sugg.map(suggCard).join('');
+  docInsert(pos,pos,tok);
+  suggAt=t.selectionEnd;suggUsed.add(id);
+  render();$('#suggList').innerHTML=sugg.map(suggCard).join('');
   toast('Atıf eklendi ✓ Kaynak, Kaynaklarım\'a da kaydedildi.');
 };
 async function suggest(){
@@ -1391,7 +1400,7 @@ $('#tfile').onchange=async e=>{
 };
 document.querySelectorAll('.chip[data-snip]').forEach(b=>b.onclick=()=>{
   const t=$('#doc'),a=t.selectionStart,e=t.selectionEnd,x=b.dataset.snip;
-  t.value=t.value.slice(0,a)+x+t.value.slice(e);t.focus();t.selectionStart=t.selectionEnd=a+x.length;t.oninput({target:t});
+  docInsert(a,e,x);
 });
 /* Yunan harfi seçici: açılan panelden istenen harf imlecin olduğu yere eklenir */
 const GREEK={'Küçük harfler':[['α','alpha','alfa'],['β','beta','beta'],['γ','gamma','gama'],['δ','delta','delta'],['ε','epsilon','epsilon'],['ϵ','varepsilon','epsilon (varyant)'],['ζ','zeta','zeta'],['η','eta','eta'],['θ','theta','teta'],['ϑ','vartheta','teta (varyant)'],['ι','iota','iyota'],['κ','kappa','kappa'],['λ','lambda','lamda'],['μ','mu','mü'],['ν','nu','nü'],['ξ','xi','ksi'],['π','pi','pi'],['ρ','rho','ro'],['σ','sigma','sigma'],['τ','tau','tau'],['υ','upsilon','ipsilon'],['φ','phi','fi'],['ϕ','varphi','fi (varyant)'],['χ','chi','ki'],['ψ','psi','psi'],['ω','omega','omega']],
@@ -1407,7 +1416,7 @@ const GREEK={'Küçük harfler':[['α','alpha','alfa'],['β','beta','beta'],['γ
     const t=$('#doc'),a=t.selectionStart,z=t.selectionEnd,before=t.value.slice(0,a).replace(/\\\$/g,'');
     const inMath=(before.match(/\$/g)||[]).length%2===1;
     const x=inMath?'{\\'+b.dataset.g+'}':'$\\'+b.dataset.g+'$';   /* {…}: sonrasına harf yazılsa da komut bozulmaz, kapanan $ öncesinde boşluk kalmaz */
-    t.value=t.value.slice(0,a)+x+t.value.slice(z);t.focus();t.selectionStart=t.selectionEnd=a+x.length;t.oninput({target:t});});
+    docInsert(a,z,x);});
 })();
 document.querySelectorAll('.chip[data-q]').forEach(b=>b.onclick=()=>{$('#q').value=b.dataset.q;search(true);});
 $('#pdfBtn2').onclick=()=>pdfOut();
