@@ -1,0 +1,21 @@
+name: Üniversite / dergi şablonu iste
+description: Belirli bir enstitü ya da derginin yazım kuralları
+labels: ["şablon"]
+body:
+  - type: input
+    id: kurum
+    attributes:
+      label: Üniversite / enstitü / dergi
+    validations:
+      required: true
+  - type: input
+    id: kilavuz
+    attributes:
+      label: Yazım kılavuzunun (herkese açık) bağlantısı
+    validations:
+      required: true
+  - type: textarea
+    id: kurallar
+    attributes:
+      label: Biliyorsan temel kurallar
+      description: Yazı tipi, punto, satır aralığı, kenar boşlukları, atıf stili. Kılavuzdan doğrulanmamış değer yazma.

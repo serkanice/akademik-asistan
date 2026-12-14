@@ -1,0 +1,103 @@
+## apa
+[article] (Yılmaz et al., 2020)
+  Yılmaz, A., Kaya, G., & World Health Organization. (2020). Dijital okuryazarlık & öğretmen. _Eğitim Dergisi_, _12_(3), 45–67. https://doi.org/10.1234/abc
+[book] (Smith, 2018)
+  Smith, J. (2018). _Deep Methods_ (2nd ed.). Springer.
+[chapter] (Doe, 2019)
+  Doe, J. (2019). A chapter. In R. Roe & E. Poe (Eds.), _Handbook of Things_ (pp. 10–20). Wiley.
+[thesis] (Demir, 2021)
+  Demir, M. (2021). _Bir doktora tezi_ [Doctoral dissertation, Anadolu Üniversitesi]. https://tez.example/1
+[other] (Lee, 2022)
+  Lee, A. (2022). _Web report_. https://ex.org/r
+[thesis] (Demir, 2019)
+  Demir, M. (2019). _Bir yüksek lisans tezi_ [Master's thesis, Gazi Üniversitesi].
+[chapter] (Çelik, 2017)
+  Çelik, V. (2017). CSL bölüm. In Z. Aksoy (Ed.), _Kitap Adı_ (pp. 5–9). Nobel.
+
+## harvard
+[article] (Yılmaz et al., 2020)
+  Yılmaz, A., Kaya, G., and World Health Organization (2020) 'Dijital okuryazarlık & öğretmen', _Eğitim Dergisi_, 12(3), pp. 45–67. Available at: https://doi.org/10.1234/abc
+[book] (Smith, 2018)
+  Smith, J. (2018) _Deep Methods_. 2nd edn. Berlin: Springer.
+[chapter] (Doe, 2019)
+  Doe, J. (2019) 'A chapter', in R. Roe and E. Poe (eds.) _Handbook of Things_. New York: Wiley. pp. 10–20.
+[thesis] (Demir, 2021)
+  Demir, M. (2021) _Bir doktora tezi_. PhD thesis. Anadolu Üniversitesi. Available at: https://tez.example/1
+[other] (Lee, 2022)
+  Lee, A. (2022) _Web report_. Available at: https://ex.org/r
+[thesis] (Demir, 2019)
+  Demir, M. (2019) _Bir yüksek lisans tezi_. Master's thesis. Gazi Üniversitesi.
+[chapter] (Çelik, 2017)
+  Çelik, V. (2017) 'CSL bölüm', in Z. Aksoy (ed.) _Kitap Adı_. Ankara: Nobel. pp. 5–9.
+
+## chicago
+[article] (Yılmaz, Kaya, and World Health Organization 2020)
+  Yılmaz, Ayşe, Gökçe Kaya, and World Health Organization. 2020. “Dijital okuryazarlık & öğretmen.” _Eğitim Dergisi_ 12 (3): 45–67. https://doi.org/10.1234/abc.
+[book] (Smith 2018)
+  Smith, John. 2018. _Deep Methods_. 2nd ed. Berlin: Springer.
+[chapter] (Doe 2019)
+  Doe, Jane. 2019. “A chapter.” In _Handbook of Things_, edited by Richard Roe and Edgar Poe, 10–20. New York: Wiley.
+[thesis] (Demir 2021)
+  Demir, Mehmet. 2021. “Bir doktora tezi.” PhD diss., Anadolu Üniversitesi. https://tez.example/1.
+[other] (Lee 2022)
+  Lee, Ann. 2022. _Web report_. https://ex.org/r.
+[thesis] (Demir 2019)
+  Demir, Mehmet. 2019. “Bir yüksek lisans tezi.” Master's thesis, Gazi Üniversitesi.
+[chapter] (Çelik 2017)
+  Çelik, Veli. 2017. “CSL bölüm.” In _Kitap Adı_, edited by Zeynep Aksoy, 5–9. Ankara: Nobel.
+
+## mla
+[article] (Yılmaz et al.)
+  Yılmaz, Ayşe, et al. “Dijital okuryazarlık & öğretmen.” _Eğitim Dergisi_, vol. 12, no. 3, 2020, pp. 45–67. doi.org/10.1234/abc.
+[book] (Smith)
+  Smith, John. _Deep Methods_. 2nd ed., Springer, 2018.
+[chapter] (Doe)
+  Doe, Jane. “A chapter.” _Handbook of Things_, edited by Richard Roe and Edgar Poe, Wiley, 2019, pp. 10–20.
+[thesis] (Demir)
+  Demir, Mehmet. _Bir doktora tezi_. 2021. Anadolu Üniversitesi, PhD thesis. tez.example/1.
+[other] (Lee)
+  Lee, Ann. _Web report_. 2022. ex.org/r.
+[thesis] (Demir)
+  Demir, Mehmet. _Bir yüksek lisans tezi_. 2019. Gazi Üniversitesi, Master's thesis.
+[chapter] (Çelik)
+  Çelik, Veli. “CSL bölüm.” _Kitap Adı_, edited by Zeynep Aksoy, Nobel, 2017, pp. 5–9.
+
+## ieee
+[article] [1]
+  A. Yılmaz, G. Kaya, and World Health Organization, “Dijital okuryazarlık & öğretmen,” _Eğitim Dergisi_, vol. 12, no. 3, pp. 45–67, 2020, doi: 10.1234/abc.
+[book] [2]
+  J. Smith, _Deep Methods_, 2nd ed. Berlin: Springer, 2018.
+[chapter] [3]
+  J. Doe, “A chapter,” in _Handbook of Things_, R. Roe and E. Poe, Eds. New York: Wiley, 2019, pp. 10–20.
+[thesis] [4]
+  M. Demir, “Bir doktora tezi,” Ph.D. dissertation, Anadolu Üniversitesi, 2021, https://tez.example/1.
+[other] [5]
+  A. Lee, _Web report_. 2022, https://ex.org/r.
+[thesis] [6]
+  M. Demir, “Bir yüksek lisans tezi,” M.S. thesis, Gazi Üniversitesi, 2019.
+[chapter] [7]
+  V. Çelik, “CSL bölüm,” in _Kitap Adı_, Z. Aksoy, Ed. Ankara: Nobel, 2017, pp. 5–9.
+
+## isnad
+[article] 
+  Yılmaz, Ayşe, Gökçe Kaya ve World Health Organization. “Dijital okuryazarlık & öğretmen”. _Eğitim Dergisi_ 12/3 (2020): 45-67.
+  not: Ayşe Yılmaz, Gökçe Kaya ve World Health Organization, “Dijital okuryazarlık & öğretmen”, _Eğitim Dergisi_ 12/3 (2020), 45-67.
+[book] 
+  Smith, John. _Deep Methods_. 2. Basım. Berlin: Springer, 2018.
+  not: John Smith, _Deep Methods_ (Berlin: Springer, 2018).
+[chapter] 
+  Doe, Jane. “A chapter”. _Handbook of Things_. haz. Richard Roe ve Edgar Poe. New York: Wiley, 2019: 10–20.
+  not: Jane Doe, “A chapter”, _Handbook of Things_, haz. Richard Roe ve Edgar Poe (New York: Wiley, 2019), 10–20.
+[thesis] 
+  Demir, Mehmet. _Bir doktora tezi_. Doktora Tezi, Anadolu Üniversitesi, 2021.
+  not: Mehmet Demir, _Bir doktora tezi_ (Doktora Tezi, Anadolu Üniversitesi, 2021).
+[other] 
+  Lee, Ann. _Web report_. 2022.
+  not: Ann Lee, _Web report_ (2022).
+[thesis] 
+  Demir, Mehmet. _Bir yüksek lisans tezi_. Yüksek Lisans Tezi, Gazi Üniversitesi, 2019.
+  not: Mehmet Demir, _Bir yüksek lisans tezi_ (Yüksek Lisans Tezi, Gazi Üniversitesi, 2019).
+[chapter] 
+  Çelik, Veli. “CSL bölüm”. _Kitap Adı_. haz. Zeynep Aksoy. Ankara: Nobel, 2017: 5–9.
+  not: Veli Çelik, “CSL bölüm”, _Kitap Adı_, haz. Zeynep Aksoy (Ankara: Nobel, 2017), 5–9.
+

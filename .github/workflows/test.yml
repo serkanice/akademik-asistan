@@ -1,0 +1,18 @@
+name: Testler
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Betik sözdizimi
+        run: node -e "const s=require('fs').readFileSync('index.html','utf8');new Function(s.match(/<script>([^]*)<\/script>/)[1]);console.log('sözdizimi tamam')"
+      - name: Biçimlendirme ve içe aktarma sınamaları
+        run: node tests/stiller.test.mjs

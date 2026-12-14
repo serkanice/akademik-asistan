@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akademik Asistan – Ücretsiz Literatür, Kütüphane ve Kaynakça</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" onload="render()"></script>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2330;--mut:#667085;--line:#e3e6ec;--acc:#2f5fd0;--acc2:#e8eefc;--ok:#1a7f4b;--warn:#b54708}
+*{box-sizing:border-box}
+html{font-size:16px}
+body{margin:0;font:1rem/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar{max-width:1100px;margin:auto;display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:1.1rem}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button,.gear{border:0;background:none;padding:9px 14px;border-radius:10px;cursor:pointer;font:inherit;color:var(--mut)}
+nav button:hover,.gear:hover{background:#f0f2f6}
+nav button.on,.gear.on{background:var(--acc2);color:var(--acc);font-weight:600}
+.badge:not(:empty){background:var(--acc);color:#fff;border-radius:99px;padding:0 7px;font-size:.78rem;margin-left:2px}
+.sp{flex:1}
+select,input[type=text],input[type=password],textarea{font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;color:var(--ink);max-width:100%}
+select:focus,input:focus,textarea:focus{outline:2px solid #b8c9f5;outline-offset:1px}
+button.b{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:9px 15px;cursor:pointer;font:inherit}
+button.b:hover:not(:disabled){filter:brightness(1.08)}
+button.b:disabled{opacity:.55;cursor:default}
+button.b.g,label.b.g{background:var(--acc2);color:var(--acc);border-radius:10px;padding:9px 15px;display:inline-block}
+button.b.s{padding:5px 11px;font-size:.85rem}
+.big{font-size:1.08rem;padding:12px 14px}
+button.b.big{padding:12px 22px}
+main{max-width:1100px;margin:auto;padding:18px 16px 60px}
+h2{margin:0 0 6px;font-size:1.2rem}
+h3{margin:0 0 4px;font-size:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row input[type=text]{flex:1;min-width:200px}
+.meta{color:var(--mut);font-size:.88rem}
+.note{font-size:.86rem;color:var(--mut)}
+.tag{display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:99px;background:var(--acc2);color:var(--acc);margin-left:6px;vertical-align:middle;font-weight:500}
+.tag.oa{background:#e3f6ec;color:var(--ok);margin-left:0;margin-right:6px}
+.abs{font-size:.9rem;margin:6px 0;color:#344054}
+.view{display:none}.view.on{display:block}
+.guide{background:#f2f6ff;border-color:#cfdcf9}
+.guide ol{margin:6px 0 10px;padding-left:22px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+#dlSel{max-width:130px}
+.toolbar .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.toolbar select#pick{max-width:240px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:3px 11px;font:inherit;font-size:.84rem;cursor:pointer;color:var(--ink)}
+.chip:hover{background:var(--acc2);border-color:#c5d3f7}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.chip .cnt{opacity:.7;font-size:.78rem}
+.chip input{border:0;outline:0;font:inherit;width:140px;padding:0;background:none}
+.cardchips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.more{margin-top:10px}
+.more>summary{cursor:pointer;color:var(--mut);font-size:.9rem}
+.card.more{padding:12px 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.bar{gap:4px 8px}.logo{width:100%}.bar>.sp{display:none}.gear{margin-left:auto}}
+textarea{width:100%;min-height:340px;resize:vertical;line-height:1.65}
+.prev{min-height:340px;line-height:1.7}
+.prev .refs{border-top:1px solid var(--line);margin-top:18px;padding-top:10px;font-size:.92rem}
+.prev .refs p{margin:0 0 8px;padding-left:28px;text-indent:-28px}
+.prev .fn{font-size:.85rem;color:#344054}
+.eq{display:flex;align-items:center;margin:.6em 0}.eqc{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;padding:.45em 0}.eqc .katex-display{margin:0}.eqn{min-width:3em;text-align:right}
+.empty{color:var(--mut);text-align:center;padding:26px 10px}
+.empty .row{justify-content:center;margin-top:10px}
+a{color:var(--acc)}
+code{background:#f0f2f6;padding:0 4px;border-radius:4px;font-size:.88em}
+footer{max-width:1100px;margin:0 auto;padding:6px 16px 28px;color:var(--mut);font-size:.82rem;text-align:center}
+footer a{color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#1c2330;color:#fff;padding:11px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;z-index:20;white-space:pre-line;box-shadow:0 6px 24px #0003}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+#toast a,#toast button{color:#9bbcff;background:none;border:0;font:inherit;cursor:pointer;text-decoration:underline;padding:0 0 0 8px}
+.warnbox{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:12px;padding:12px 14px}
+.warnbox .row{margin-top:8px}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <span class="logo">📚 Akademik Asistan</span>
+  <nav>
+    <button data-v="write" class="on">✍️ Yaz</button>
+    <button data-v="sources">📚 Kaynaklarım <span id="cnt" class="badge"></span></button>
+    <button data-v="ask">💬 PDF'e Sor</button>
+  </nav>
+  <span class="sp"></span>
+  <button class="gear" data-v="settings" title="Ayarlar">⚙️ Ayarlar</button>
+</div></header>
+
+<main>
+
+<!-- ============ YAZ ============ -->
+<section id="write" class="view on">
+  <div class="card guide" id="guide">
+    <b>Nasıl kullanılır? 3 kolay adım</b>
+    <ol>
+      <li><b>Yaz:</b> Aşağıdaki kutuya yazmaya başla.</li>
+      <li><b>Kaynak bul:</b> İmleci bir cümlenin üstüne koy, <b>🔎 Kaynak öner</b>'e bas.</li>
+      <li><b>Atıf koy:</b> Beğendiğin makalede <b>Atıf koy</b>'a bas. Atıf ve kaynakça kendiliğinden hazırlanır.</li>
+    </ol>
+    <div class="row"><button class="b s" id="sampleBtn">📘 Örnek projeyi yükle</button><button class="b g s" id="guideOk">Anladım, gizle</button></div>
+  </div>
+
+  <div class="toolbar">
+    <button class="b" id="suggBtn" title="İmleç bir cümledeyse onu, metin seçiliyse seçileni kullanır">🔎 Kaynak öner</button>
+    <span class="grp">
+      <select id="colPick" title="Hangi koleksiyondan atıf ekleneceği ve yeni kaynakların nereye gireceği" style="display:none"></select>
+      <select id="pick" title="Kaynaklarımdan seç"></select>
+      <button class="b g" id="ins">＋ Atıf ekle</button>
+    </span>
+    <span class="sp"></span>
+    <label class="meta">Atıf stili
+      <select id="style">
+        <option value="apa">APA 7</option>
+        <option value="isnad">İSNAD (dipnot)</option>
+        <option value="mla">MLA 9</option>
+        <option value="chicago">Chicago (yazar-yıl)</option>
+        <option value="harvard">Harvard</option>
+        <option value="ieee">IEEE</option>
+      </select>
+    </label>
+    <button class="b g" id="copyDoc" title="Biçimli metni Word'e yapıştırmak için kopyalar">📋 Kopyala</button>
+    <button class="b g" id="pdfBtn2" title="Sayfa düzeni Ayarlar'daki şablona göre">📄 PDF</button>
+    <select id="dlSel" title="Metni ya da tüm projeyi indir"><option value="">⬇ İndir…</option><option value="txt">Ham metin (.txt)</option><option value="html">Biçimli metin (.html; Word / LibreOffice'te açılır)</option><option value="all">Tüm proje yedeği (.json)</option></select>
+  </div>
+  <input type="checkbox" id="suggAI" checked hidden>
+
+  <div class="card" id="suggCard" style="display:none">
+    <div class="note" id="suggStat"></div>
+    <div id="suggList" style="margin-top:8px"></div>
+    <div class="note" style="margin-top:6px">Öneriler gerçek makalelerden gelir; yazı üretilmez. Atıf yapmadan önce makaleyi okuduğundan emin ol. <button class="chip" onclick="document.getElementById('suggCard').style.display='none'">Kapat</button></div>
+  </div>
+
+  <div class="chips" title="Tıklayınca imlecin olduğu yere eklenir">
+    <span class="meta">Formül ekle:</span>
+    <button class="chip" data-snip="$\frac{a}{b}$">kesir</button>
+    <button class="chip" data-snip="$x^{2}$">üs</button>
+    <button class="chip" data-snip="$x_{i}$">alt indis</button>
+    <button class="chip" data-snip="$\sqrt{x}$">kök</button>
+    <button class="chip" data-snip="$\sum_{i=1}^{n} x_i$">toplam</button>
+    <button class="chip" data-snip="$\int_{a}^{b} f(x)\,dx$">integral</button>
+    <button class="chip" data-snip="$\alpha, \beta, \gamma$">Yunan harfleri</button>
+    <button class="chip" data-snip="$$E=mc^2$$">numaralı denklem</button>
+  </div>
+
+  <div class="grid">
+    <textarea id="doc" placeholder="Buraya yazmaya başla…&#10;&#10;İpucu: formüller $...$ arasına yazılır, yukarıdaki düğmeler örnek ekler."></textarea>
+    <div class="card prev" id="prev"></div>
+  </div>
+  <details class="more"><summary>Daha fazla bilgi</summary>
+    <div class="note">Atıflar metinde <code>{{kaynakadı}}</code> biçiminde görünür; sağdaki önizleme onları seçili stile göre atıf, dipnot ve kaynakçaya çevirir. Stili değiştirince hepsi güncellenir. Formüller LaTeX ile yazılır: satır içi <code>$E=mc^2$</code>, ayrı satırda <code>$$\frac{a}{b}$$</code> (otomatik numaralanır; numara istemiyorsan <code>\nonumber</code> ekle). Göndermek için formüle <code>\label{pisagor}</code> ekle, metinde <code>\eqref{pisagor}</code> yaz. Metin bu tarayıcıda otomatik kaydedilir.</div>
+  </details>
+</section>
+
+<!-- ============ KAYNAKLARIM ============ -->
+<section id="sources" class="view">
+  <div id="search" class="card">
+    <h2>Makale bul</h2>
+    <div class="row">
+      <input type="text" id="q" class="big" placeholder="Konunu yaz: örn. dijital okuryazarlık ve öğretmen eğitimi">
+      <button class="b big" id="go">Ara</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <span class="meta">Örnek:</span>
+      <button class="chip" data-q="digital literacy teacher education">digital literacy teacher education</button>
+      <button class="chip" data-q="machine learning in education">machine learning in education</button>
+      <button class="chip" data-q="B-spline collocation advection diffusion">B-spline collocation</button>
+    </div>
+    <details class="more"><summary>Filtreler</summary>
+      <div class="row" style="margin-top:6px">
+        <select id="sort">
+          <option value="relevance_score:desc">Konuya uygunluk</option>
+          <option value="cited_by_count:desc">En çok atıf alan</option>
+          <option value="publication_date:desc">En yeni</option>
+        </select>
+        <label class="meta"><input type="checkbox" id="oaonly"> Sadece açık erişim</label>
+      </div>
+    </details>
+    <div class="note" style="margin-top:6px">Başlık ve özetler çoğunlukla İngilizcedir; İngilizce terimlerle daha iyi sonuç alırsın.</div>
+  </div>
+  <div id="res"></div>
+  <div class="row" style="justify-content:center"><button class="b g" id="more" style="display:none">Daha fazla göster</button></div>
+
+  <div id="lib" class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Kaynaklarım</h2>
+      <span class="row">
+        <label class="b g" style="cursor:pointer" title="Zotero, Mendeley, EndNote: .bib, .ris, CSL .json. Ayrıca bir LaTeX/SWP belgesinin .tex dosyası: içindeki \\bibitem listesi aktarılır">📥 Zotero / Mendeley'den aktar<input type="file" id="imp" accept=".json,.bib,.ris,.tex,.txt" multiple hidden></label>
+        <button class="b g" id="structBtn" style="display:none" title="Seçili yapay zeka modeli ile serbest metin kaynakları yazar/başlık/dergi/yıl alanlarına ayırır">Yapay zekayla ayrıştır</button>
+      </span>
+    </div>
+    <div class="chips" id="colBar" style="margin-top:10px"></div>
+    <div id="libList" style="margin-top:6px"></div>
+    <div class="row" style="margin-top:8px">
+      <input type="text" id="doi" placeholder="DOI ile ekle (örn. 10.1038/nature14539)" style="max-width:360px">
+      <button class="b g" id="addDoi">Ekle</button>
+    </div>
+    <details class="more"><summary>Nasıl aktarırım? (Zotero / Mendeley)</summary>
+      <div class="note"><b>Zotero:</b> koleksiyona sağ tık → <i>Koleksiyonu Dışa Aktar</i> → biçim <b>CSL JSON</b> (olmazsa BibTeX veya RIS) → kaydet → yukarıdan “aktar”. “Dosyaları dışa aktar” kutusunu işaretleme. Her koleksiyonu ayrı dışa aktarırsan her dosya, dosya adıyla bir koleksiyon olur. <b>Mendeley:</b> kaynakları seç → <i>File → Export</i> → BibTeX veya RIS. PDF dosyaları ve notlar aktarılmaz, yalnızca künye bilgisi gelir.</div>
+    </details>
+  </div>
+
+  <details id="bib" class="card more">
+    <summary>Kaynakça listesi ve dışa aktarma</summary>
+    <div class="row" style="margin:8px 0">
+      <button class="b g" id="copyBib">📋 Kaynakçayı kopyala</button>
+      <button class="b g" id="expBib">BibTeX (.bib)</button>
+      <button class="b g" id="expRis">RIS</button>
+      <button class="b g" id="expJson">Yedekle (JSON)</button>
+    </div>
+    <details class="more"><summary>LaTeX / Scientific WorkPlace için</summary>
+      <div class="row" style="margin:8px 0">
+        <button class="b g" id="copyItems" title="Scientific WorkPlace / elle kaynakça kullanan LaTeX belgeleri için">LaTeX \bibitem listesi kopyala</button>
+        <label class="meta" title="Klasik BibTeX ve SWP/LaTeX için önerilir: ş, ğ, ı gibi harfler {\c{s}} gibi komutlara çevrilir"><input type="checkbox" id="bibAscii" checked> Türkçe harfleri LaTeX komutuna çevir</label>
+        <label class="meta" title="Bir .tex belgesinden içe aktarılan kaynaklar, yeniden biçimlendirilmeden özgün \\bibitem metniyle yazılır"><input type="checkbox" id="keepRaw" checked> İçe aktarılanların özgün metnini koru</label>
+      </div>
+    </details>
+    <div class="prev" id="bibOut"></div>
+  </details>
+</section>
+
+<!-- ============ PDF'E SOR ============ -->
+<section id="ask" class="view">
+  <div class="card">
+    <h2>PDF'e soru sor</h2>
+    <div class="note" id="askHint" style="display:none;margin-bottom:8px"></div>
+    <div class="row">
+      <input type="file" id="pdf" accept=".pdf">
+      <span class="note" id="pinfo">Bir PDF seç (metin bu bilgisayarda çıkarılır).</span>
+    </div>
+    <div class="row" style="margin-top:8px"><select id="useAbs" style="max-width:340px"></select><span class="note">PDF yoksa kaynaklarından birinin özetini kullanabilirsin.</span></div>
+    <div class="row" style="margin-top:12px"><input type="text" id="qq" class="big" placeholder="PDF hakkında sorunu yaz"><button class="b big" id="askBtn">Sor</button></div>
+    <div id="ans" class="prev" style="min-height:80px;margin-top:10px;white-space:pre-wrap"></div>
+  </div>
+</section>
+
+<!-- ============ AYARLAR ============ -->
+<section id="settings" class="view">
+  <div class="card">
+    <h2>Yapay zeka <span class="tag">isteğe bağlı</span></h2>
+    <div class="note" style="margin-bottom:8px">Daha iyi kaynak önerisi, PDF'e soru sorma ve şablon okuma için. <b>Kapalıyken de uygulama çalışır.</b> Bir seçenek seç; gerisini ekranda yönlendiriyorum.</div>
+    <div class="row">
+      <select id="preset">
+        <option value="none">Kullanma (varsayılan)</option>
+        <optgroup label="İnternet (API anahtarı gerekir)">
+          <option value="anthropic">Anthropic (Claude)</option>
+          <option value="openai">OpenAI</option>
+          <option value="gemini">Google Gemini</option>
+          <option value="openrouter">OpenRouter (çok sayıda model)</option>
+        </optgroup>
+        <optgroup label="Kendi bilgisayarında (veri dışarı çıkmaz)">
+          <option value="llama">llama.cpp / Basalt (localhost:8080)</option>
+          <option value="ollama">Ollama (localhost:11434)</option>
+          <option value="lmstudio">LM Studio (localhost:1234)</option>
+          <option value="proxy">serve.py üzerinden (/v1)</option>
+        </optgroup>
+        <option value="custom">Diğer (OpenAI uyumlu)</option>
+      </select>
+    </div>
+    <div id="aiFields">
+      <div class="row" style="margin-top:8px">
+        <input type="text" id="aurl" placeholder="Adres" style="max-width:300px">
+        <input type="password" id="akeyLLM" placeholder="API anahtarı" autocomplete="off" style="max-width:240px">
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input type="text" id="amodel" list="mlist" placeholder="Model adı" style="max-width:300px"><datalist id="mlist"></datalist>
+        <button class="b g s" id="alist">Modelleri listele</button>
+        <button class="b g s" id="atest">Dene</button>
+        <label class="meta"><input type="checkbox" id="akeep"> Anahtarı bu tarayıcıda hatırla</label>
+        <span id="astat" class="note"></span>
+      </div>
+    </div>
+    <div class="note" id="anote" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Makale arama (OpenAlex) <span class="tag">isteğe bağlı</span></h2>
+    <div class="note" style="margin-bottom:8px">Ücretsiz çalışır. Günlük kullanım sınırı dolarsa ya da çok kullanırsan, kendi ücretsiz anahtarını al ve buraya yapıştır: <a href="https://openalex.org/settings/api" target="_blank" rel="noopener">anahtar al</a>. Yazmaya, kaynaklarına ve atıflara bu sınır etki etmez.</div>
+    <input type="password" id="akey" placeholder="OpenAlex API anahtarı" autocomplete="off" style="max-width:340px">
+  </div>
+
+  <div class="card" id="dataCard">
+    <h2>Verilerim ve yedek</h2>
+    <div class="note" style="margin-bottom:8px">Metnin, kaynakların ve koleksiyonların <b>yalnızca bu tarayıcıda</b> saklanır; tarayıcı verilerini temizlersen ya da başka bir bilgisayara geçersen kaybolur. Arada bir yedek al.</div>
+    <div class="row">
+      <button class="b" id="bkAll">💾 Tüm projeyi yedekle</button>
+      <label class="b g" style="cursor:pointer">📂 Yedekten geri yükle<input type="file" id="bkLoad" accept=".json" hidden></label>
+      <span class="note" id="bkInfo"></span>
+    </div>
+    <div class="note" style="margin-top:6px">Yedek; metni, kaynakları, koleksiyonları, atıf stilini ve sayfa düzenini içerir. <b>API anahtarların yedeğe girmez.</b></div>
+  </div>
+
+  <div class="card" id="tpl">
+    <h2>Sayfa düzeni (tez / dergi şablonu) <span class="tag">isteğe bağlı</span></h2>
+    <div class="note" style="margin-bottom:8px">Enstitünün veya derginin yazım kılavuzunu (<b>.docx</b>, <b>.pdf</b> ya da <b>.tex</b>) seç; kenar boşlukları, yazı tipi, punto ve satır aralığı otomatik doldurulur. Yazılı kuralları okumak için bir yapay zeka seçilmiş olmalı.</div>
+    <div class="row"><input type="file" id="tfile" accept=".docx,.pdf,.tex,.txt"><label class="meta"><input type="checkbox" id="useLLM" checked> Yazılı kuralları yapay zeka ile de oku</label></div>
+    <div id="tres" class="note" style="margin-top:10px;white-space:pre-wrap"></div>
+    <details class="more" open><summary>Değerler (elle de düzenleyebilirsin)</summary>
+      <div class="grid" id="tplForm" style="gap:8px 16px;margin-top:8px">
+        <label>Yazı tipi <select data-k="font"><option>Times New Roman</option><option>Arial</option><option>Calibri</option><option>Georgia</option></select></label>
+        <label>Punto <input type="text" data-k="size" style="width:70px"></label>
+        <label>Satır aralığı <input type="text" data-k="lh" style="width:70px"></label>
+        <label>Kenar boşlukları (cm): üst <input type="text" data-k="mt" style="width:55px"> alt <input type="text" data-k="mb" style="width:55px"> sol <input type="text" data-k="ml" style="width:55px"> sağ <input type="text" data-k="mr" style="width:55px"></label>
+        <label><input type="checkbox" data-k="just"> İki yana yasla</label>
+        <label><input type="checkbox" data-k="pno"> Sayfa numarası</label>
+        <label><input type="checkbox" data-k="tp"> Kapak sayfası ekle</label>
+      </div>
+    </details>
+    <details class="more"><summary>Kapak bilgileri</summary>
+      <div class="grid" id="tpForm2" style="gap:8px;margin-top:8px">
+        <input type="text" data-k="uni" placeholder="Üniversite">
+        <input type="text" data-k="inst" placeholder="Enstitü">
+        <input type="text" data-k="ttl" placeholder="Tez / makale başlığı">
+        <input type="text" data-k="kind" placeholder="Tür (örn. Yüksek Lisans Tezi)">
+        <input type="text" data-k="auth" placeholder="Yazar">
+        <input type="text" data-k="adv" placeholder="Danışman">
+        <input type="text" data-k="year" placeholder="Yıl / şehir">
+      </div>
+    </details>
+    <div class="row" style="margin-top:12px"><button class="b" id="pdfBtn">📄 PDF olarak kaydet</button><span class="note">Açılan pencerede yazıcı olarak “PDF olarak kaydet”i seç.</span></div>
+  </div>
+</section>
+</main>
+<footer>Akademik Asistan <b>v0.1.0-beta</b> · <a href="https://github.com/serkanice/akademik-asistan/issues/new/choose" target="_blank" rel="noopener">Hata bildir / öneri</a> · <a href="https://github.com/serkanice/akademik-asistan/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Sürüm notları</a> · MIT lisansı</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const mem={};const LS={getItem:k=>{try{return localStorage.getItem(k)}catch{return mem[k]??null}},setItem:(k,v)=>{try{localStorage.setItem(k,v)}catch{mem[k]=v}}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let lib=JSON.parse(LS.getItem('lib')||'[]');
+/* koleksiyonlar: konu/ilgi bazlı gruplar; bir kaynak birden fazla koleksiyonda olabilir (w.cols = kimlik dizisi) */
+let cols=JSON.parse(LS.getItem('cols')||'[]'),activeCol=LS.getItem('activeCol')||'all',colEdit=null;
+if(activeCol!=='all'&&activeCol!=='none'&&!cols.some(c=>c.id===activeCol))activeCol='all';
+const colName=id=>(cols.find(c=>c.id===id)||{}).name;
+const isCustom=()=>cols.some(c=>c.id===activeCol);
+const inView=w=>activeCol==='all'||(activeCol==='none'?!(w.cols&&w.cols.length):(w.cols||[]).includes(activeCol));
+function addToCol(w,id){w.cols=w.cols||[];if(!w.cols.includes(id))w.cols.push(id);}
+function newCol(name){
+  name=String(name).trim();const ex=cols.find(c=>c.name.toLowerCase()===name.toLowerCase());if(ex)return ex;
+  const c={id:'C'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name};cols.push(c);return c;
+}
+let style=LS.getItem('style')||'apa';
+$('#style').value=style;
+const save=()=>{LS.setItem('lib',JSON.stringify(lib));LS.setItem('cols',JSON.stringify(cols));LS.setItem('activeCol',activeCol);$('#cnt').textContent=lib.length?String(lib.length):'';};
+
+/* ---------- navigation ---------- */
+let toastT;
+function toast(msg,act){
+  const t=$('#toast');t.textContent=msg;
+  if(act){const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{t.classList.remove('on');act.fn();};t.appendChild(b);}
+  t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),act?8000:3200);
+}
+function goto(v){
+  document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));
+  render();window.scrollTo(0,0);
+}
+window.goto=goto;
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>goto(b.dataset.v));
+$('#style').onchange=e=>{style=e.target.value;LS.setItem('style',style);render();};
+
+/* ---------- OpenAlex ---------- */
+const key=()=>{const k=LS.getItem('akey');return k?'&api_key='+encodeURIComponent(k):'';};
+function abstractOf(inv){
+  if(!inv)return'';const a=[];
+  for(const [w,ps] of Object.entries(inv))ps.forEach(p=>a[p]=w);
+  return a.join(' ');
+}
+function norm(w){
+  const loc=w.primary_location||{},src=loc.source||{},bi=w.biblio||{};
+  return{
+    id:w.id.split('/').pop(),
+    title:(w.title||w.display_name||'').replace(/<[^>]+>/g,''),
+    authors:(w.authorships||[]).map(a=>a.author.display_name).filter(Boolean),
+    year:w.publication_year,
+    journal:src.display_name||'',
+    volume:bi.volume||'',issue:bi.issue||'',
+    pages:bi.first_page?(bi.last_page&&bi.last_page!==bi.first_page?bi.first_page+'–'+bi.last_page:bi.first_page):'',
+    doi:w.doi?w.doi.replace('https://doi.org/',''):'',
+    oa:!!(w.open_access&&w.open_access.is_oa),
+    oaUrl:(w.open_access&&w.open_access.oa_url)||'',
+    url:loc.landing_page_url||w.doi||'',
+    cited:w.cited_by_count||0,
+    abs:abstractOf(w.abstract_inverted_index),
+    type:w.type||''
+  };
+}
+const OA_LIMIT='OpenAlex şu an yanıt vermiyor ya da günlük ücretsiz sınırı doldu. Yazmaya, kaynaklarına ve atıflara devam edebilirsin.';
+async function oaFetch(u){
+  let r;try{r=await fetch(u);}catch{throw new Error('OpenAlex\'e ulaşılamadı. İnternet bağlantını kontrol et; yazmaya devam edebilirsin.');}
+  if(r.status===404)throw new Error('Bulunamadı');
+  if(!r.ok)throw Object.assign(new Error(OA_LIMIT),{oa:true});
+  return r;
+}
+const oaBox=e=>`<div class="warnbox">${esc(e.message)}${e.oa?`<div class="row"><span class="note">Sürekli kullanacaksan ücretsiz bir anahtar al.</span><button class="b g s" onclick="goto('settings')">Ayarlar → Makale arama</button></div>`:''}</div>`;
+let page=1,lastQ='';
+async function search(reset=true){
+  const q=$('#q').value.trim();if(!q)return;
+  if(reset){page=1;lastQ=q;$('#res').innerHTML='';}
+  const f=['has_abstract:true'];if($('#oaonly').checked)f.push('is_oa:true');
+  const u=`https://api.openalex.org/works?search=${encodeURIComponent(lastQ)}&filter=${f.join(',')}&sort=${$('#sort').value}&per-page=20&page=${page}${key()}`;
+  $('#go').disabled=true;$('#go').textContent='Aranıyor…';
+  try{
+    const r=await oaFetch(u);
+    const j=await r.json();
+    const items=j.results.map(norm);
+    window._res=(reset?[]:window._res||[]).concat(items);
+    $('#res').insertAdjacentHTML('beforeend',items.map(card).join('')||(reset?'<div class="empty">Sonuç yok.</div>':''));
+    $('#more').style.display=items.length===20?'':'none';
+    if(reset&&items.length)$('#res').insertAdjacentHTML('afterbegin',`<div class="meta" style="margin-bottom:8px">${j.meta.count.toLocaleString('tr')} sonuç bulundu</div>`);
+  }catch(e){if(reset)$('#res').innerHTML=oaBox(e);else toast(e.message,e.oa?{label:'Ayarlar',fn:()=>goto('settings')}:null);}
+  $('#go').disabled=false;$('#go').textContent='Ara';
+}
+function card(w){
+  const ex=lib.find(x=>x.id===w.id),cu=isCustom(),inLib=!!ex&&(!cu||(ex.cols||[]).includes(activeCol));
+  const link=w.oa&&w.oaUrl?`<a href="${esc(w.oaUrl)}" target="_blank" rel="noopener">PDF / metin</a>`:(w.url?`<a href="${esc(w.url)}" target="_blank" rel="noopener">Yayıncı sayfası</a>`:'');
+  return`<div class="card"><h3>${esc(w.title)}</h3>
+  <div class="meta">${esc(w.authors.slice(0,4).join(', ').replace(/[{}]/g,''))}${w.authors.length>4?' vd.':''} · ${esc(w.year)} · <i>${esc(w.journal)}</i> · ${w.cited} atıf</div>
+  <div class="abs">${esc(w.abs.slice(0,380))}${w.abs.length>380?'…':''}</div>
+  <div class="row">${w.oa?'<span class="tag oa">Açık erişim</span>':''}${link}<span class="sp"></span>
+  <button class="b s ${inLib?'g':''}" ${inLib?'disabled':''} onclick="addRes('${w.id}')">${inLib?(cu?'✓ Bu koleksiyonda':'✓ Kaynaklarımda'):(cu?'＋ “'+esc(colName(activeCol).slice(0,22))+'” koleksiyonuna ekle':'＋ Kaynaklarıma ekle')}</button></div></div>`;
+}
+window.addRes=id=>{
+  const w=(window._res||[]).find(x=>x.id===id);if(!w)return;
+  let t=lib.find(x=>x.id===id);if(!t){t=w;lib.push(t);}
+  if(isCustom())addToCol(t,activeCol);
+  save();render();toast('Kaynaklarına eklendi ✓'+(isCustom()?' · “'+colName(activeCol)+'”':''),{label:'Yazıya dön',fn:()=>goto('write')});
+};
+function refreshResults(){
+  const keep=$('#res .meta')?.outerHTML||'';
+  $('#res').innerHTML=keep+(window._res||[]).map(card).join('');
+}
+$('#go').onclick=()=>search(true);
+$('#q').onkeydown=e=>{if(e.key==='Enter')search(true);};
+$('#more').onclick=()=>{page++;search(false);};
+
+$('#addDoi').onclick=async()=>{
+  const d=$('#doi').value.trim().replace(/^https?:\/\/(dx\.)?doi\.org\//,'');if(!d)return;
+  try{
+    const r=await oaFetch('https://api.openalex.org/works/https://doi.org/'+encodeURIComponent(d).replace(/%2F/g,'/')+'?'+key().slice(1));
+    const w=norm(await r.json());
+    let t=lib.find(x=>x.id===w.id);if(!t){t=w;lib.push(t);}if(isCustom())addToCol(t,activeCol);save();
+    $('#doi').value='';render();toast('Kaynak eklendi ✓');
+  }catch(e){toast('DOI eklenemedi: '+e.message,e.oa?{label:'Ayarlar',fn:()=>goto('settings')}:null);}
+};
+
+/* ---------- name & citation formatting ---------- */
+function split(n){
+  if(/^\{[^]*\}$/.test(n.trim()))return{fam:n.trim().slice(1,-1),giv:'',corp:true};
+  if(n.includes(','))return{fam:n.split(',')[0].trim(),giv:n.split(',').slice(1).join(' ').trim()};
+  const p=n.trim().split(/\s+/);return{fam:p.pop(),giv:p.join(' ')};
+}
+const ini=g=>g.split(/[\s-]+/).filter(Boolean).map(x=>x[0].toUpperCase()+'.').join(' ');
+const invI=x=>x.corp?x.fam:x.fam+', '+ini(x.giv),dirI=x=>x.corp?x.fam:ini(x.giv)+' '+x.fam,inv=x=>x.corp?x.fam:x.fam+', '+x.giv,dir=x=>x.corp?x.fam:x.giv+' '+x.fam;
+const A=w=>w.authors.map(split);
+const pg=(w,sep='–')=>w.pages?w.pages.replace('–',sep):'';
+const doiUrl=w=>w.doi?'https://doi.org/'+w.doi:(w.url||'');
+function list(a,last='&'){return a.length<=1?a.join(''):a.length===2?a.join(` ${last} `):a.slice(0,-1).join(', ')+(last==='ve'?' ':', ')+`${last} `+a[a.length-1];}
+
+const S={
+ apa:{ord:'alpha',
+  cite:w=>{const a=A(w).map(x=>x.fam);const s=a.length==0?esc(w.title.split(' ').slice(0,3).join(' ')):a.length==1?a[0]:a.length==2?a[0]+' & '+a[1]:a[0]+' et al.';return`(${esc(s)}, ${w.year||'t.y.'})`;},
+  ref:w=>{const a=A(w).map(x=>invI(x));const au=a.length>20?a.slice(0,19).join(', ')+', … '+a[a.length-1]:list(a);
+   return`${esc(au)}${/\.$/.test(au)?'':'.'} (${w.year||'t.y.'}). ${esc(w.title)}. <i>${esc(w.journal)}</i>${w.volume?', <i>'+esc(w.volume)+'</i>':''}${w.issue?'('+esc(w.issue)+')':''}${w.pages?', '+esc(pg(w)):''}. ${esc(doiUrl(w))}`;}},
+ harvard:{ord:'alpha',
+  cite:w=>{const a=A(w).map(x=>x.fam);const s=a.length==1?a[0]:a.length==2?a[0]+' and '+a[1]:a[0]+' et al.';return`(${esc(s)}, ${w.year})`;},
+  ref:w=>{const a=A(w).map(x=>invI(x));
+   return`${esc(list(a,'and'))} (${w.year}) '${esc(w.title)}', <i>${esc(w.journal)}</i>${w.volume?', '+esc(w.volume):''}${w.issue?'('+esc(w.issue)+')':''}${w.pages?', pp. '+esc(pg(w)):''}. Available at: ${esc(doiUrl(w))}`;}},
+ chicago:{ord:'alpha',
+  cite:w=>{const a=A(w).map(x=>x.fam);const s=a.length==1?a[0]:a.length==2?a[0]+' and '+a[1]:a.length==3?a[0]+', '+a[1]+', and '+a[2]:a[0]+' et al.';return`(${esc(s)} ${w.year})`;},
+  ref:w=>{const a=A(w);const n=a.map((x,i)=>i==0?inv(x):dir(x));
+   return`${esc(list(n,'and'))}. ${w.year}. “${esc(w.title)}.” <i>${esc(w.journal)}</i>${w.volume?' '+esc(w.volume):''}${w.issue?' ('+esc(w.issue)+')':''}${w.pages?': '+esc(pg(w)):''}. ${esc(doiUrl(w))}.`;}},
+ mla:{ord:'alpha',
+  cite:w=>{const a=A(w).map(x=>x.fam);const s=a.length==1?a[0]:a.length==2?a[0]+' and '+a[1]:a[0]+' et al.';return`(${esc(s)})`;},
+  ref:w=>{const a=A(w);const n=a.length>2?[a[0].fam+', '+a[0].giv+', et al']:a.map((x,i)=>i==0?inv(x):dir(x));
+   return`${esc(a.length>2?n[0]:list(n,'and'))}. “${esc(w.title)}.” <i>${esc(w.journal)}</i>${w.volume?', vol. '+esc(w.volume):''}${w.issue?', no. '+esc(w.issue):''}, ${w.year}${w.pages?', pp. '+esc(pg(w)):''}. ${esc(doiUrl(w).replace('https://',''))}.`;}},
+ ieee:{ord:'seq',
+  cite:(w,n)=>`[${n}]`,
+  ref:w=>{const a=A(w).map(x=>dirI(x));const au=a.length>6?a[0]+' et al.':list(a,'and').replace(/, and /,', and ');
+   return`${esc(au)}, “${esc(w.title)},” <i>${esc(w.journal)}</i>${w.volume?', vol. '+esc(w.volume):''}${w.issue?', no. '+esc(w.issue):''}${w.pages?', pp. '+esc(pg(w)):''}, ${w.year}${w.doi?', doi: '+esc(w.doi):''}.`;}},
+ isnad:{ord:'alpha',foot:true,
+  note:w=>{const a=A(w).map(x=>dir(x));const au=a.length>3?a[0]+' vd.':list(a,'ve');
+   return`${esc(au)}, “${esc(w.title)}”, <i>${esc(w.journal)}</i> ${esc(w.volume)}${w.issue?'/'+esc(w.issue):''} (${w.year})${w.pages?', '+esc(pg(w,'-')):''}.`;},
+  ref:w=>{const a=A(w);const n=a.map((x,i)=>i==0?inv(x):dir(x));
+   return`${esc(list(n,'ve'))}. “${esc(w.title)}”. <i>${esc(w.journal)}</i> ${esc(w.volume)}${w.issue?'/'+esc(w.issue):''} (${w.year})${w.pages?': '+esc(pg(w,'-')):''}.`;}}
+};
+/* ---------- kaynak türleri: kitap, bölüm, tez, diğer ---------- */
+const OATYPE={'book':'book','book-chapter':'chapter','dissertation':'thesis','report':'other','dataset':'other','standard':'other'};
+const tp=w=>w.ctype||OATYPE[w.type]||'article';
+const j=(sep,...a)=>a.filter(x=>x&&String(x).trim()).join(sep);
+const e=esc;
+const EDN=w=>(w.editors||[]).map(split);
+const pgs=w=>w.pages?pg(w):'';
+const thLab={apa:{phd:'Doctoral dissertation',master:"Master's thesis",x:'Thesis'},en:{phd:'PhD thesis',master:"Master's thesis",x:'Thesis'},tr:{phd:'Doktora Tezi',master:'Yüksek Lisans Tezi',x:'Tez'}};
+const ALT={
+ apa:{ref:w=>{const t=tp(w),a=A(w).map(x=>invI(x)),au=a.length>20?a.slice(0,19).join(', ')+', … '+a[a.length-1]:list(a);
+   const head=`${e(au)}${/\.$/.test(au)?'':'.'} (${w.year||'t.y.'}).`,link=w.doi?doiUrl(w):w.url,L=link?e(link):'';
+   const eds=EDN(w).map(x=>dirI(x)),edn=w.edition?` (${e(w.edition)} ed.)`:'';
+   if(t==='chapter')return j(' ',head,e(w.title)+'.',`In ${eds.length?e(list(eds))+' (Ed'+(eds.length>1?'s':'')+'.), ':''}<i>${e(w.journal)}</i>${w.pages?' (pp. '+e(pgs(w))+')':''}.`,w.publisher?e(w.publisher)+'.':'',L);
+   if(t==='thesis')return j(' ',head,`<i>${e(w.title)}</i> [${thLab.apa[w.thesisType||'x']}${w.publisher?', '+e(w.publisher):''}].`,L);
+   return j(' ',head,`<i>${e(w.title)}</i>${edn}.`,w.publisher?e(w.publisher)+'.':'',L);},
+  note:null},
+ harvard:{ref:w=>{const t=tp(w),a=A(w).map(x=>invI(x)),au=list(a,'and'),head=`${e(au)} (${w.year})`;
+   const pl=w.place?e(w.place)+': ':'',pub=w.publisher?pl+e(w.publisher)+'.':'',link=w.doi?doiUrl(w):w.url,L=link?'Available at: '+e(link):'';
+   const eds=EDN(w).map(x=>dirI(x));
+   if(t==='chapter')return j(' ',head,`'${e(w.title)}', in ${eds.length?e(list(eds,'and'))+' (ed'+(eds.length>1?'s':'')+'.) ':''}<i>${e(w.journal)}</i>.`,pub,w.pages?'pp. '+e(pgs(w))+'.':'',L);
+   if(t==='thesis')return j(' ',head,`<i>${e(w.title)}</i>. ${thLab.en[w.thesisType||'x']}.`,w.publisher?e(w.publisher)+'.':'',L);
+   return j(' ',head,`<i>${e(w.title)}</i>.`,w.edition?e(w.edition)+' edn.':'',pub,L);}},
+ chicago:{ref:w=>{const t=tp(w),a=A(w),n=a.map((x,i)=>i==0?inv(x):dir(x)),head=`${e(list(n,'and'))}. ${w.year}.`;
+   const pub=j(': ',w.place&&e(w.place),w.publisher&&e(w.publisher)),link=w.doi?doiUrl(w):w.url,L=link?e(link)+'.':'';
+   const eds=EDN(w).map(x=>dir(x));
+   if(t==='chapter')return j(' ',head,`“${e(w.title)}.” In <i>${e(w.journal)}</i>${eds.length?', edited by '+e(list(eds,'and')):''}${w.pages?', '+e(pgs(w)):''}.`,pub?pub+'.':'',L);
+   if(t==='thesis')return j(' ',head,`“${e(w.title)}.” ${thLab.en[w.thesisType||'x'].replace('thesis',"thesis").replace('PhD thesis','PhD diss.')}${w.publisher?', '+e(w.publisher):''}.`,L);
+   return j(' ',head,`<i>${e(w.title)}</i>.${w.edition?' '+e(w.edition)+' ed.':''}`,pub?pub+'.':'',L);}},
+ mla:{ref:w=>{const t=tp(w),a=A(w),n=a.length>2?a[0].fam+', '+a[0].giv+', et al':list(a.map((x,i)=>i==0?inv(x):dir(x)),'and'),head=`${e(n)}.`;
+   const link=w.doi?doiUrl(w).replace('https://',''):(w.url||'').replace(/^https?:\/\//,''),L=link?e(link)+'.':'';
+   const eds=EDN(w).map(x=>dir(x));
+   if(t==='chapter')return j(' ',head,`“${e(w.title)}.” <i>${e(w.journal)}</i>${eds.length?', edited by '+e(list(eds,'and')):''}${w.publisher?', '+e(w.publisher):''}, ${w.year}${w.pages?', pp. '+e(pgs(w)):''}.`,L);
+   if(t==='thesis')return j(' ',head,`<i>${e(w.title)}</i>. ${w.year}. ${e(w.publisher||'')}${w.publisher?', ':''}${thLab.en[w.thesisType||'x']}.`,L);
+   return j(' ',head,`<i>${e(w.title)}</i>.`,`${j(', ',w.edition&&e(w.edition)+' ed.',w.publisher&&e(w.publisher),w.year)}.`,L);}},
+ ieee:{ref:w=>{const t=tp(w),a=A(w).map(x=>dirI(x)),au=a.length>6?a[0]+' et al.':list(a,'and'),pub=j(': ',w.place&&e(w.place),w.publisher&&e(w.publisher));
+   const eds=EDN(w).map(x=>dirI(x)),doi=w.doi?', doi: '+e(w.doi):(w.url?', '+e(w.url):'');
+   if(t==='chapter')return `${e(au)}, “${e(w.title)},” in <i>${e(w.journal)}</i>${eds.length?', '+e(list(eds,'and'))+', Ed'+(eds.length>1?'s':'')+'.':''} ${j(', ',pub,w.year,w.pages&&'pp. '+e(pgs(w)))}${doi}.`;
+   if(t==='thesis')return `${e(au)}, “${e(w.title)},” ${w.thesisType==='phd'?'Ph.D. dissertation':w.thesisType==='master'?"M.S. thesis":'thesis'}${w.publisher?', '+e(w.publisher):''}${w.place?', '+e(w.place):''}, ${w.year}${doi}.`;
+   return `${e(au)}, <i>${e(w.title)}</i>${w.edition?', '+e(w.edition)+' ed':''}. ${j(', ',pub,w.year)}${doi}.`;}},
+ isnad:{ref:w=>{const t=tp(w),a=A(w),n=a.map((x,i)=>i==0?inv(x):dir(x)),au=e(list(n,'ve')),pub=j(', ',w.place&&e(w.place)+(w.publisher?': '+e(w.publisher):''),!w.place&&w.publisher&&e(w.publisher),w.year);
+   const eds=EDN(w).map(x=>dir(x));
+   if(t==='chapter')return `${au}. “${e(w.title)}”. <i>${e(w.journal)}</i>.${eds.length?' haz. '+e(list(eds,'ve'))+'.':''} ${pub}${w.pages?': '+e(pgs(w,'-')):''}.`;
+   if(t==='thesis')return `${au}. <i>${e(w.title)}</i>. ${thLab.tr[w.thesisType||'x']}, ${j(', ',w.publisher&&e(w.publisher),w.year)}.`;
+   return `${au}. <i>${e(w.title)}</i>.${w.edition?' '+e(/^\d+/.test(w.edition)?parseInt(w.edition)+'. Basım':w.edition)+'.':''} ${pub}.`;},
+  note:w=>{const t=tp(w),a=A(w).map(x=>dir(x)),au=e(a.length>3?a[0]+' vd.':list(a,'ve')),pub=j(', ',w.place&&e(w.place)+(w.publisher?': '+e(w.publisher):''),!w.place&&w.publisher&&e(w.publisher),w.year);
+   const eds=EDN(w).map(x=>dir(x));
+   if(t==='chapter')return `${au}, “${e(w.title)}”, <i>${e(w.journal)}</i>${eds.length?', haz. '+e(list(eds,'ve')):''} (${pub})${w.pages?', '+e(pgs(w,'-')):''}.`;
+   if(t==='thesis')return `${au}, <i>${e(w.title)}</i> (${thLab.tr[w.thesisType||'x']}, ${j(', ',w.publisher&&e(w.publisher),w.year)}).`;
+   return `${au}, <i>${e(w.title)}</i> (${pub}).`;}}
+};
+for(const k in S){const a=S[k].ref,n=S[k].note,c=S[k].cite;
+  const Y=w=>w.year?w:{...w,year:k==='isnad'?'t.y.':'n.d.'};   /* yıl yoksa “n.d.” / “t.y.” */
+  const fx=t=>t.replace(/\b(n\.d|t\.y)\.\./g,'$1.');
+  S[k].ref=w=>{if(w.raw&&!w.structured)return e(w.raw);w=Y(w);return fx(tp(w)==='article'?a(w):ALT[k].ref(w));};
+  if(n)S[k].note=w=>{if(w.raw&&!w.structured)return e(w.raw);w=Y(w);return fx(tp(w)==='article'?n(w):ALT[k].note(w));};
+  if(c)S[k].cite=(w,i)=>c(Y(w),i);}
+
+const byAlpha=(a,b)=>(A(a)[0]?.fam||a.title).localeCompare(A(b)[0]?.fam||b.title,'tr');
+
+/* ---------- Zotero / Mendeley içe aktarma: BibTeX, RIS, CSL JSON ---------- */
+const hash=s=>{let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return Math.abs(h).toString(36);};
+const normT=s=>(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function finish(it){
+  it.authors=(it.authors||[]).filter(Boolean);it.editors=(it.editors||[]).filter(Boolean);
+  it.title=(it.title||'').replace(/\s+/g,' ').trim();it.year=it.year||'';
+  ['journal','volume','issue','pages','doi','url','abs','publisher','place','edition'].forEach(k=>it[k]=(it[k]||'').toString().trim());
+  it.doi=it.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//i,'');
+  it.pages=it.pages.replace(/\s*(--|-|—)\s*/,'–');
+  it.ctype=it.ctype||'article';it.oa=false;it.oaUrl='';it.cited=0;it.type='';
+  it.id='L'+hash(it.doi?it.doi.toLowerCase():normT(it.title)+it.year);
+  return it;
+}
+/* BibTeX */
+const ACC={'"':'̈',"'":'́','`':'̀','^':'̂','~':'̃','.':'̇','c':'̧','u':'̆','v':'̌','H':'̋'};
+function deTex(s){
+  s=s.replace(/\\([cuvH])\s*\{(\\?\w)\}|\\([cuvH])\s+(\w)/g,(m,a,b,c,d)=>((b||d)==='\\i'?'i':(b||d))+ACC[a||c]);
+  s=s.replace(/\\(["'`^~.])\s*\{?(\\i|\w)\}?/g,(m,a,b)=>(b==='\\i'?'i':b)+ACC[a]);
+  s=s.replace(/\\i\b/g,'ı').replace(/\\ss\b/g,'ß').replace(/\\&/g,'&').replace(/\\%/g,'%').replace(/\\_/g,'_').replace(/\\textendash/g,'–').replace(/\\textemdash/g,'—');
+  s=s.replace(/\\[a-zA-Z]+\s*/g,'').replace(/[{}]/g,'').replace(/~/g,' ');
+  return s.normalize('NFC').replace(/\s+/g,' ').trim();
+}
+function parseBib(t){
+  const out=[];let i=0;
+  while((i=t.indexOf('@',i))>=0){
+    const m=t.slice(i).match(/^@(\w+)\s*([{(])/);if(!m){i++;continue;}
+    const type=m[1].toLowerCase();let p=i+m[0].length;
+    if(['comment','string','preamble'].includes(type)){i=p;continue;}
+    const kEnd=t.indexOf(',',p);if(kEnd<0)break;const ekey=t.slice(p,kEnd).trim();p=kEnd+1;const f={};
+    for(;;){
+      const mm=t.slice(p).match(/^\s*([\w-]+)\s*=\s*/);
+      if(!mm){const c=t.slice(p).match(/^\s*,?\s*[})]/);if(c)p+=c[0].length;break;}
+      p+=mm[0].length;let v='';
+      if(t[p]==='{'){let d=0,q=p;do{if(t[q]==='{')d++;else if(t[q]==='}')d--;q++;}while(d>0&&q<t.length);v=t.slice(p+1,q-1);p=q;}
+      else if(t[p]==='"'){let q=p+1;while(q<t.length&&!(t[q]==='"'&&t[q-1]!=='\\'))q++;v=t.slice(p+1,q);p=q+1;}
+      else{const q=t.slice(p).search(/[,}]/);v=t.slice(p,p+q).trim();p+=q;}
+      f[mm[1].toLowerCase()]=v;
+      const c=t.slice(p).match(/^\s*,/);if(c)p+=c[0].length;
+    }
+    i=p;
+    {const it=bibItem(type,f);if(KEY_OK.test(ekey))it.key=ekey;out.push(it);}
+  }
+  return out;
+}
+function bibNames(s){return s?s.split(/\s+and\s+/).map(n=>{n=n.trim();return /^\{[^]*\}$/.test(n)?'{'+deTex(n)+'}':deTex(n);}).filter(Boolean):[];}
+function bibItem(type,f){
+  const T={article:'article',book:'book',inbook:'chapter',incollection:'chapter',inproceedings:'chapter',conference:'chapter',phdthesis:'thesis',mastersthesis:'thesis',thesis:'thesis'};
+  const g=k=>f[k]?deTex(f[k]):'';
+  const ct=T[type]||'other';
+  const th=type==='phdthesis'||/ph\.?d|doktora|doctor/i.test(f.type||'')?'phd':(type==='mastersthesis'||/master|yüksek|m\.?s/i.test(f.type||'')?'master':'');
+  return finish({ctype:ct,thesisType:th,authors:bibNames(f.author),editors:bibNames(f.editor),title:g('title'),
+    year:((f.year||f.date||'').match(/\d{4}/)||[''])[0],journal:g('journal')||g('journaltitle')||g('booktitle')||(ct==='article'?g('series'):''),
+    volume:g('volume'),issue:g('number')||g('issue'),pages:g('pages'),doi:g('doi'),url:g('url'),abs:g('abstract'),
+    publisher:ct==='thesis'?(g('school')||g('institution')||g('publisher')):(g('publisher')||g('institution')||g('organization')),
+    place:g('address')||g('location'),edition:g('edition')});
+}
+/* RIS */
+function parseRis(t){
+  const out=[];let r=null;
+  for(const line of t.split(/\r?\n/)){
+    const m=line.match(/^([A-Z][A-Z0-9])\s{1,2}-\s?(.*)$/);if(!m)continue;
+    const [,tag,val]=[0,m[1],m[2].trim()];
+    if(tag==='TY'){r={ty:val,AU:[],ED:[]};continue;}
+    if(!r)continue;
+    if(tag==='ER'){out.push(risItem(r));r=null;continue;}
+    if(tag==='AU'||tag==='A1')r.AU.push(val);else if(tag==='ED'||tag==='A2')r.ED.push(val);
+    else if(!(tag in r))r[tag]=val;
+  }
+  return out;
+}
+function risItem(r){
+  const T={JOUR:'article',JFULL:'article',BOOK:'book',EBOOK:'book',CHAP:'chapter',ECHAP:'chapter',CONF:'chapter',CPAPER:'chapter',THES:'thesis'};
+  const ct=T[r.ty]||'other';
+  const th=/ph\.?d|doktora|doctor/i.test(r.M3||'')?'phd':/master|yüksek/i.test(r.M3||'')?'master':'';
+  const container=r.JO||r.JF||r.JA||(ct==='chapter'?(r.T2||r.BT):'')||(ct==='article'?r.T2:'');
+  const names=a=>a.map(n=>n.replace(/\s*,\s*/g,', '));
+  return finish({ctype:ct,thesisType:th,authors:names(r.AU),editors:names(r.ED.length?r.ED:[]),title:r.TI||r.T1||r.BT||'',
+    year:((r.PY||r.Y1||r.DA||'').match(/\d{4}/)||[''])[0],journal:container||'',volume:r.VL||'',issue:r.IS||'',
+    pages:r.SP?(r.EP?r.SP+'–'+r.EP:r.SP):'',doi:r.DO||'',url:r.UR||'',abs:r.AB||r.N2||'',publisher:r.PB||'',place:r.CY||'',edition:r.ET||''});
+}
+/* CSL JSON */
+function parseCsl(arr){
+  const T={'article-journal':'article','article':'article','book':'book','chapter':'chapter','paper-conference':'chapter','thesis':'thesis'};
+  const nm=a=>(a||[]).map(x=>(x.literal?'{'+x.literal+'}':'')||(x.family?x.family+(x.given?', '+x.given:''):'')||x.name||'');
+  return arr.map(c=>{const ct=T[c.type]||'other';
+    const th=/ph\.?d|doktora|doctor/i.test(c.genre||'')?'phd':/master|yüksek/i.test(c.genre||'')?'master':'';
+    const y=c.issued?.['date-parts']?.[0]?.[0]||(String(c.issued?.literal||'').match(/\d{4}/)||[''])[0];
+    const keep=KEY_OK.test(c['citation-key']||'')?c['citation-key']:(KEY_OK.test(c.id||'')?c.id:'');
+    const it0=finish({ctype:ct,thesisType:th,authors:nm(c.author),editors:nm(c.editor),title:c.title||'',year:String(y||''),
+      journal:c['container-title']||(ct==='article'?c['collection-title']:'')||'',volume:c.volume,issue:c.issue,pages:c.page,doi:c.DOI,url:c.URL,abs:c.abstract,
+      publisher:c.publisher||'',place:c['publisher-place']||'',edition:c.edition});if(keep)it0.key=keep;return it0;});
+}
+/* ---------- LaTeX \bibitem listesini içe aktar (SWP “Manual” kaynakça) ---------- */
+function parseBibitems(t){
+  const m=t.match(/\\begin\{thebibliography\}[^]*?\\end\{thebibliography\}/)||[t];
+  const body=m[0].replace(/\\begin\{thebibliography\}\s*\{[^}]*\}/,'').replace(/\\end\{thebibliography\}/,'');
+  const parts=body.split(/\\bibitem(?:\[[^\]]*\])?\{([^}]+)\}/);   /* [önce, key1, metin1, key2, metin2 …] */
+  const out=[];
+  for(let i=1;i<parts.length;i+=2){
+    const key=parts[i].trim();
+    const rawTex=parts[i+1].replace(/\r/g,'').split('\n').filter(l=>!/^\s*%/.test(l)).join(' ').replace(/\s+/g,' ').trim();
+    if(!rawTex)continue;
+    const plain=deTex(rawTex);
+    const yrs=[...plain.matchAll(/\b(19\d\d|20[0-3]\d)\b/g)].map(x=>x[1]);
+    const doi=(plain.match(/10\.\d{4,9}\/[^\s,;]+/)||[''])[0].replace(/[.)]+$/,'');
+    const pg=plain.replace(doi,' ').match(/\b(\d{1,5})\s*(?:--|–|-)\s*(\d{1,5})\b/);
+    const it=finish({ctype:'other',authors:[],title:plain.slice(0,200),year:yrs.length?yrs[yrs.length-1]:'',doi,pages:pg?pg[1]+'–'+pg[2]:''});
+    it.raw=plain;it.rawTex=rawTex;it.structured=false;it.id='B'+hash(key+rawTex);
+    if(KEY_OK.test(key))it.key=key;
+    out.push(it);
+  }
+  return out;
+}
+async function structureRaw(){
+  const todo=lib.filter(w=>w.raw&&!w.structured);if(!todo.length)return 0;
+  let done=0;
+  for(let i=0;i<todo.length;i+=12){
+    const chunk=todo.slice(i,i+12);
+    const prompt='Aşağıdaki kaynakça girdilerini yapılandır. Yalnızca JSON dizisi döndür; her eleman: {"i":sıra,"type":"article|book|chapter|thesis|other","authors":["Soyad, Ad", ...],"title":"","journal":"","year":"","volume":"","issue":"","pages":"","doi":"","publisher":""}. Metinde olmayan alanı boş bırak, UYDURMA.\n\n'+chunk.map((w,j)=>j+': '+w.raw).join('\n');
+    const c=await llm({system:'Yalnızca istenen JSON dizisini döndür.',user:prompt,maxTokens:8000,temperature:0});
+    const m=c.match(/\[[^]*\]/);if(!m)throw new Error('model JSON dizisi döndürmedi');
+    for(const r of JSON.parse(m[0])){const w=chunk[r.i];if(!w||!r.title)continue;
+      Object.assign(w,{ctype:['article','book','chapter','thesis'].includes(r.type)?r.type:'other',authors:(r.authors||[]).filter(Boolean),title:r.title,journal:r.journal||'',year:String(r.year||w.year||''),volume:String(r.volume||''),issue:String(r.issue||''),pages:String(r.pages||w.pages||'').replace(/\s*(--|-)\s*/,'–'),doi:r.doi||w.doi,publisher:r.publisher||'',structured:true});done++;}
+  }
+  save();return done;
+}
+async function readFileSmart(f){
+  const b=new Uint8Array(await f.arrayBuffer());
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(b);}catch{return new TextDecoder('windows-1254').decode(b);}
+}
+
+function importText(name,text,target){
+  let items,own=false;const n=name.toLowerCase();
+  if(n.endsWith('.tex')||/\\begin\{thebibliography\}/.test(text)){items=parseBibitems(text);}
+  else if(n.endsWith('.json')||/^\s*[\[{]/.test(text)){
+    let j=JSON.parse(text);if(!Array.isArray(j))j=j.items||[j];
+    if(j[0]&&Array.isArray(j[0].authors)&&j[0].id){items=j;own=true;}         /* kendi yedeğimiz */
+    else items=parseCsl(j);
+  }else if(n.endsWith('.ris')||/^\s*TY\s{1,2}-/m.test(text))items=parseRis(text);
+  else items=parseBib(text);
+  let add=0,dup=0,tid=typeof target==='string'?target:null;
+  for(const w of items){
+    if(!w.title)continue;
+    const names=w.colNames||[];delete w.colNames;if(own)w.cols=[];
+    const same=lib.find(x=>x.id===w.id||(w.raw&&w.key&&x.key===w.key&&x.raw)||(w.doi&&x.doi&&x.doi.toLowerCase()===w.doi.toLowerCase())||(normT(x.title)===normT(w.title)&&String(x.year)===String(w.year)));
+    const t=same||w;
+    if(own)names.forEach(nm=>addToCol(t,newCol(nm).id));
+    else if(target){if(!tid)tid=target();addToCol(t,tid);}
+    if(same)dup++;else{lib.push(w);add++;}
+  }
+  return{add,dup,total:items.length,colId:tid};
+}
+
+/* ---------- LaTeX: kalıcı atıf anahtarları ve güvenli BibTeX ---------- */
+const KEY_OK=/^[A-Za-z0-9_:.+\/-]{1,80}$/;
+const fold=s=>(s||'').replace(/ı/g,'i').replace(/İ/g,'I').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^A-Za-z0-9]/g,'');
+const STOP=new Set('a an the of on in for and to with at by from is are as de la le el un una ve bir ile için bu'.split(' '));
+function ensureKeys(){
+  const used=new Set(lib.map(w=>w.key).filter(Boolean));let ch=false;
+  for(const w of lib){
+    if(w.key)continue;
+    const fam=fold(split(w.authors[0]||'anon').fam).toLowerCase()||'anon';
+    const word=fold((w.title||'').split(/\s+/).map(x=>x.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')).find(x=>x.length>2&&!STOP.has(x))||'').toLowerCase();
+    let base=(fam+(w.year||'nd')+word).slice(0,60),k=base,i=0;
+    while(used.has(k)){k=base+String.fromCharCode(97+i%26)+(i>=26?Math.floor(i/26):'');i++;}
+    w.key=k;used.add(k);ch=true;
+  }
+  if(ch)LS.setItem('lib',JSON.stringify(lib));
+}
+const TEXACC={'\u0301':"'",'\u0300':'`','\u0302':'^','\u0308':'"','\u0303':'~','\u0307':'.','\u0304':'='};
+const TEXACC2={'\u0327':'c','\u0306':'u','\u030C':'v','\u030B':'H','\u0328':'k','\u030A':'r'};
+function texEsc(s,ascii){
+  s=String(s??'').replace(/\\/g,'\u0001').replace(/([&%$#_])/g,'\\$1').replace(/\^/g,'\\^{}').replace(/~/g,'\\~{}').replace(/\u0001/g,'\\textbackslash{}');
+  if(!ascii)return s;
+  return s.replace(/ı/g,'{\\i}').replace(/İ/g,'{\\.{I}}').replace(/ß/g,'{\\ss}').replace(/ø/g,'{\\o}').replace(/Ø/g,'{\\O}').replace(/ł/g,'{\\l}').replace(/Ł/g,'{\\L}')
+   .normalize('NFD').replace(/([A-Za-z])([\u0300-\u036f])/g,(m,c,a)=>TEXACC[a]?`{\\${TEXACC[a]}${c}}`:TEXACC2[a]?`{\\${TEXACC2[a]}{${c}}}`:m)
+   .replace(/[\u0300-\u036f]/g,'').normalize('NFC').replace(/[–]/g,'--').replace(/[—]/g,'---').replace(/“/g,'``').replace(/”/g,"''").replace(/‘/g,'`').replace(/’/g,"'");
+}
+function bibText(ascii){
+  ensureKeys();
+  return lib.map(w=>{const t=tp(w),th=w.thesisType==='phd'?'phdthesis':'mastersthesis';
+    const ty={article:'article',book:'book',chapter:'incollection',thesis:th,other:'misc'}[t];
+    const te=x=>texEsc(x,ascii);
+    const names=a=>a.map(n=>/^\{[^]*\}$/.test(n)?'{'+te(n.slice(1,-1))+'}':te(n)).join(' and ');
+    const f=[['author',names(w.authors)],['editor',names(w.editors||[])],['title','{'+te(w.title)+'}'],
+      [t==='article'?'journal':'booktitle',te(w.journal)],['year',w.year],['volume',te(w.volume)],['number',te(w.issue)],['pages',te((w.pages||'').replace('–','--'))],
+      ['doi',w.doi],['url',t==='article'&&w.doi?'':w.url],[t==='thesis'?'school':'publisher',te(w.publisher)],['address',te(w.place)],['edition',te(w.edition)]].filter(x=>x[1]);
+    return `@${ty}{${w.key},\n`+f.map(x=>`  ${x[0]} = {${x[1]}}`).join(',\n')+'\n}';}).join('\n\n')+'\n';
+}
+
+
+/* ---------- LaTeX thebibliography / \bibitem (SWP “Manual” kaynakça) ---------- */
+function htmlToTex(h,ascii){
+  return h.split(/(<\/?i>)/).map(p=>p==='<i>'?'\\textit{':p==='</i>'?'}':texEsc(p.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&'),ascii)).join('');
+}
+function bibitemText(ascii){
+  ensureKeys();const S0=S[style];
+  const L=S0.ord==='alpha'?lib.slice().sort(byAlpha):lib;
+  return '\\begin{thebibliography}{99}\n'+L.map(w=>`\\bibitem{${w.key}} ${(w.rawTex&&$('#keepRaw').checked)?w.rawTex:htmlToTex(S0.ref(w),ascii)}`).join('\n')+'\n\\end{thebibliography}\n';
+}
+$('#copyItems').onclick=async()=>{const t=bibitemText($('#bibAscii')?$('#bibAscii').checked:true);
+  try{await navigator.clipboard.writeText(t);toast('Kopyalandı. Belgendeki \\begin{thebibliography}…\\end{thebibliography} bölümüyle değiştir (ya da yalnızca \\bibitem satırlarını ekle).');}catch{prompt('Kopyala:',t);}};
+
+/* ---------- library view ---------- */
+window.setCol=id=>{activeCol=id;colEdit=null;save();render();};
+window.colNew=()=>{colEdit='new';render();const i=$('#colIn');if(i)i.focus();};
+window.colRename=()=>{colEdit=activeCol;render();const i=$('#colIn');if(i){i.focus();i.select();}};
+window.colOk=()=>{const v=($('#colIn')?.value||'').trim();if(!v){colEdit=null;render();return;}
+  if(colEdit==='new')activeCol=newCol(v).id;else{const c=cols.find(x=>x.id===colEdit);if(c)c.name=v;}
+  colEdit=null;save();render();};
+window.colCancel=()=>{colEdit=null;render();};
+window.colDel=()=>{const c=cols.find(x=>x.id===activeCol);if(!c)return;
+  if(!confirm(`“${c.name}” koleksiyonu silinsin mi?\nİçindeki kaynaklar silinmez, yalnızca koleksiyondan çıkar.`))return;
+  cols=cols.filter(x=>x!==c);lib.forEach(w=>{if(w.cols)w.cols=w.cols.filter(i=>i!==c.id);});activeCol='all';save();render();};
+window.togCol=(wid,cid)=>{const w=lib.find(x=>x.id===wid);if(!w)return;w.cols=w.cols||[];const i=w.cols.indexOf(cid);if(i<0)w.cols.push(cid);else w.cols.splice(i,1);save();render();};
+function colBarHtml(){
+  const un=lib.filter(w=>!(w.cols&&w.cols.length)).length;
+  const chip=(id,label,cnt)=>`<button class="chip ${activeCol===id?'on':''}" onclick="setCol('${id}')">${esc(label)} <span class="cnt">${cnt}</span></button>`;
+  let h='<span class="meta">Koleksiyon:</span>'+chip('all','Tümü',lib.length)+cols.map(c=>chip(c.id,c.name,lib.filter(w=>(w.cols||[]).includes(c.id)).length)).join('');
+  if(cols.length&&un)h+=chip('none','Koleksiyonsuz',un);
+  if(colEdit){const nm=colEdit==='new'?'':colName(colEdit)||'';
+    h+=`<span class="chip on"><input type="text" id="colIn" value="${esc(nm)}" placeholder="Koleksiyon adı" maxlength="60" onkeydown="if(event.key==='Enter')colOk();if(event.key==='Escape')colCancel()"> <a href="#" style="color:#fff" onclick="colOk();return false">Tamam</a> · <a href="#" style="color:#fff" onclick="colCancel();return false">İptal</a></span>`;}
+  else{h+='<button class="chip" onclick="colNew()">＋ Koleksiyon</button>';
+    if(isCustom())h+='<button class="chip" onclick="colRename()">✎ Adını değiştir</button><button class="chip" onclick="colDel()">🗑 Sil</button>';}
+  return h;
+}
+function libView(){
+  $('#colBar').innerHTML=colBarHtml();const view=lib.filter(inView);
+  const nr=lib.filter(w=>w.raw&&!w.structured).length;const sb=$('#structBtn');sb.style.display=nr?'':'none';sb.textContent=`Yapay zekayla ayrıştır (${nr})`;
+  $('#libList').innerHTML=view.length?view.map(w=>`<div class="card"><h3>${esc(w.title)}</h3>
+   <div class="meta">${esc(w.authors.slice(0,4).join(', ').replace(/[{}]/g,''))}${w.authors.length>4?' vd.':''} · ${esc(w.year)} · <i>${esc(w.journal)}</i> · <code>${esc(w.key||'')}</code></div>
+   ${cols.length?`<div class="cardchips"><span class="meta">Koleksiyonlar:</span>${cols.map(c=>`<button class="chip ${(w.cols||[]).includes(c.id)?'on':''}" onclick="togCol('${w.id}','${c.id}')">${esc(c.name)}</button>`).join('')}</div>`:''}
+   <div class="row" style="margin-top:6px"><button class="b g s" onclick="copyCite('${w.id}')">\\cite kopyala</button>${w.oa&&w.oaUrl?`<a href="${esc(w.oaUrl)}" target="_blank" rel="noopener">PDF / metin</a>`:(w.url?`<a href="${esc(w.url)}" target="_blank" rel="noopener">Yayıncı sayfası</a>`:'')}
+   <span class="sp"></span><button class="b g s" onclick="rm('${w.id}')">Kaldır</button></div></div>`).join(''):(lib.length?'<div class="empty">Bu koleksiyonda henüz kaynak yok.<br>Yukarıdan makale arayıp eklersen bu koleksiyona girer; ya da başka bir kaynağın kartında bu koleksiyonun etiketine tıkla.</div>':'<div class="empty">Henüz kaynağın yok.<br>Yukarıdan bir konu arayıp makale ekle, bir DOI yapıştır ya da Zotero / Mendeley dosyanı aktar.<div class="row"><button class="b g s" onclick="loadSample()">📘 Örnek projeyi yükle</button></div></div>');
+}
+window.copyCite=async id=>{const w=lib.find(x=>x.id===id);if(!w)return;ensureKeys();try{await navigator.clipboard.writeText('\\cite{'+w.key+'}');}catch{prompt('Kopyala:','\\cite{'+w.key+'}');}};
+window.rm=id=>{lib=lib.filter(x=>x.id!==id);save();render();};
+
+/* ---------- writing ---------- */
+/* KaTeX çıktısındaki satır sonları (SVG yolları) sonradan <br>'ye çevrilip köklerin çizimini bozmasın */
+const kx=(t,o)=>window.katex.renderToString(t,o).replace(/\s*\n\s*/g,' ');
+function build(text){
+  const S0=S[style];const order=[];const get=id=>lib.find(x=>x.id===id||x.key===id);
+  const maths=[];let eqN=0;const labels={};
+  text=text.replace(/\n?\$\$([^]+?)\$\$\n?|\$(?!\s)([^$\n]*?[^\s$])\$(?!\d)/g,(m,b,i)=>{maths.push({tex:(b??i).trim(),block:b!==undefined,raw:m});return'\u0001'+(maths.length-1)+'\u0001';});
+  /* numaraları önceden ata: ileri gönderme de çalışsın */
+  maths.forEach(x=>{if(!x.block)return;
+    x.skip=/\\(nonumber|notag)\b/.test(x.tex);
+    const lb=x.tex.match(/\\label\{([^}]+)\}/);
+    x.tex=x.tex.replace(/\\(nonumber|notag)\b/g,'').replace(/\\label\{[^}]*\}/g,'');
+    if(!x.skip){x.n=++eqN;if(lb)labels[lb[1].trim()]=x.n;}
+    if(lb)x.id='eq-'+lb[1].trim().replace(/\W/g,'_');});
+  let html=esc(text).replace(/\u0001(\d+)\u0001/g,(m,n)=>{const x=maths[n];
+    if(!window.katex)return esc(x.raw);
+    try{
+      if(!x.block)return kx(x.tex,{throwOnError:false});
+      return`<div class="eq"${x.id?` id="${x.id}"`:''}><span class="eqc">${kx(x.tex,{displayMode:true,throwOnError:false})}</span><span class="eqn">${x.skip?'':'('+x.n+')'}</span></div>`;
+    }catch{return esc(x.raw);}
+  }).replace(/\{\{([\w.:+\/-]+)\}\}/g,(m,tok)=>{
+    const w=get(tok);if(!w)return'<b style="color:#c0392b">[kaynak yok]</b>';const id=w.id;
+    if(!order.includes(id))order.push(id);
+    if(S0.foot){return`<sup>${order.length&&notes.push(id)}</sup>`;}
+    return S0.cite(w,order.indexOf(id)+1);
+  }).replace(/\\eqref\{([^}]+)\}/g,(m,k)=>labels[k.trim()]?`<a href="#eq-${k.trim().replace(/\W/g,'_')}">(${labels[k.trim()]})</a>`:'<b style="color:#c0392b">(?)</b>').replace(/\n/g,'<br>');
+  return{html,order};
+}
+let notes=[];
+function renderPrev(text){
+  notes=[];
+  const S0=S[style];const {html,order}=build(text);
+  let out=html;
+  if(S0.foot){
+    out+='<div class="refs fn"><b>Dipnotlar</b>'+notes.map((id,i)=>`<p>${i+1}. ${S0.note(lib.find(x=>x.id===id))}</p>`).join('')+'</div>';
+  }
+  const used=order.map(id=>lib.find(x=>x.id===id)).filter(Boolean);
+  const refs=S0.ord==='alpha'?used.slice().sort(byAlpha):used;
+  if(refs.length)out+='<div class="refs"><b>Kaynakça</b>'+refs.map((w,i)=>`<p>${S0.ord==='seq'?'['+(i+1)+'] ':''}${S0.ref(w)}</p>`).join('')+'</div>';
+  return out;
+}
+/* atıf yer tutucusu; kelimeye bitişikse araya boşluk koy */
+const citTok=(v,pos,k)=>(pos>0&&!/[\s(\[{]/.test(v[pos-1])?' ':'')+`{{${k}}}`;
+$('#colPick').onchange=e=>setCol(e.target.value);
+$('#doc').oninput=e=>{LS.setItem('doc',e.target.value);$('#prev').innerHTML=renderPrev(e.target.value)||'<span class="meta">Önizleme burada görünür.</span>';};
+$('#ins').onclick=()=>{
+  const w=lib.find(x=>x.id===$('#pick').value);
+  if(!w){toast('Önce Kaynaklarım sekmesinden bir kaynak ekle.',{label:'Kaynaklarıma git',fn:()=>goto('sources')});return;}
+  ensureKeys();const k=w.key||w.id,t=$('#doc'),s=t.selectionStart,tok=citTok(t.value,s,k);
+  t.value=t.value.slice(0,s)+tok+t.value.slice(t.selectionEnd);t.focus();t.selectionStart=t.selectionEnd=s+tok.length;t.oninput({target:t});
+};
+$('#copyDoc').onclick=async()=>{const el=$('#prev');
+  try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([el.innerHTML],{type:'text/html'}),'text/plain':new Blob([el.innerText],{type:'text/plain'})})]);}
+  catch{await navigator.clipboard.writeText(el.innerText);}
+  toast('Kopyalandı');};
+
+/* ---------- bibliography ---------- */
+function bibView(){
+  const S0=S[style];const L=S0.ord==='alpha'?lib.slice().sort(byAlpha):lib;
+  $('#bibOut').innerHTML=L.length?L.map((w,i)=>`<p style="margin:0 0 8px;padding-left:28px;text-indent:-28px">${S0.ord==='seq'?'['+(i+1)+'] ':''}${S0.ref(w)}</p>`).join(''):'<span class="meta">Henüz kaynak yok.</span>';
+}
+$('#copyBib').onclick=async()=>{const el=$('#bibOut');
+  try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([el.innerHTML],{type:'text/html'}),'text/plain':new Blob([el.innerText],{type:'text/plain'})})]);}
+  catch{await navigator.clipboard.writeText(el.innerText);}
+  toast('Kopyalandı');};
+
+/* ---------- export / import ---------- */
+function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click();}
+$('#expJson').onclick=()=>dl('kutuphane.json',JSON.stringify(lib.map(w=>({...w,cols:undefined,colNames:(w.cols||[]).map(colName).filter(Boolean)})),null,1),'application/json');
+$('#expBib').onclick=()=>dl('kutuphane.bib',bibText($('#bibAscii').checked),'text/plain;charset=utf-8');
+$('#imp').onchange=async e=>{let a=0,d=0,bad=[];
+  let lastCol=null;
+  for(const f of e.target.files){try{const r=importText(f.name,await readFileSmart(f),isCustom()?activeCol:()=>newCol(f.name.replace(/\.[^.]+$/,'')).id);a+=r.add;d+=r.dup;if(r.colId)lastCol=r.colId;}catch(err){bad.push(f.name);}}
+  e.target.value='';if(lastCol&&!isCustom())activeCol=lastCol;save();render();
+  toast(`${a} kaynak eklendi`+(d?`, ${d} tanesi zaten vardı`:'')+(lastCol?` · “${colName(lastCol)}” koleksiyonunda`:'')+(bad.length?`\nOkunamadı: ${bad.join(', ')}`:''));};
+$('#structBtn').onclick=async()=>{const b=$('#structBtn');b.disabled=true;b.textContent='Ayrıştırılıyor…';try{const n=await structureRaw();render();toast(n+' kaynak ayrıştırıldı. Kontrol et: yapay zeka hata yapabilir.');}catch(err){toast('Ayrıştırılamadı: '+err.message+'\n(PDF\'e Sor sekmesinde bir model seçili ve çalışır olmalı.)');}b.disabled=false;render();};
+$('#expRis').onclick=()=>dl('kutuphane.ris',lib.map(w=>{const T={article:'JOUR',book:'BOOK',chapter:'CHAP',thesis:'THES',other:'GEN'}[tp(w)];const pg=(w.pages||'').split('–');
+  return [`TY  - ${T}`,...w.authors.map(a=>'AU  - '+a.replace(/[{}]/g,'')),...(w.editors||[]).map(a=>'ED  - '+a),`TI  - ${w.title}`,w.journal&&`T2  - ${w.journal}`,`PY  - ${w.year}`,w.volume&&`VL  - ${w.volume}`,w.issue&&`IS  - ${w.issue}`,pg[0]&&`SP  - ${pg[0]}`,pg[1]&&`EP  - ${pg[1]}`,w.doi&&`DO  - ${w.doi}`,w.url&&`UR  - ${w.url}`,w.publisher&&`PB  - ${w.publisher}`,w.place&&`CY  - ${w.place}`,'ER  - '].filter(Boolean).join('\n');}).join('\n\n'),'text/plain');
+
+/* ---------- main render ---------- */
+function render(){
+  ensureKeys();save();libView();bibView();
+  const pl=lib.filter(inView),cp=$('#colPick'),unc=lib.filter(w=>!(w.cols&&w.cols.length)).length;
+  cp.style.display=cols.length?'':'none';
+  cp.innerHTML='<option value="all">Tüm kaynaklar</option>'+cols.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')+(cols.length&&unc?'<option value="none">Koleksiyonsuz</option>':'');cp.value=activeCol;
+  $('#pick').innerHTML=pl.length?pl.map(w=>`<option value="${w.id}">${esc((split(w.authors[0]||'?').fam)+' ('+w.year+') '+w.title.slice(0,70))}</option>`).join(''):'<option value="">'+(lib.length?'(Bu koleksiyonda kaynak yok)':'(Henüz kaynak yok)')+'</option>';
+  $('#useAbs').innerHTML='<option value="">(PDF yoksa) bir kaynağın özetini seç</option>'+lib.map(w=>`<option value="${w.id}">${esc(w.title.slice(0,60))}</option>`).join('');
+  const d=$('#doc');d.value=d.value||LS.getItem('doc')||'';
+  $('#prev').innerHTML=renderPrev(d.value)||'<span class="meta">Önizleme burada görünür.</span>';
+  if(window._res)refreshResults();
+}
+
+/* ---------- yapay zeka sağlayıcıları ---------- */
+const PRESETS={
+  none:{type:'none',url:'',model:'',cloud:false,none:true},
+  anthropic:{type:'anthropic',url:'https://api.anthropic.com',model:'claude-sonnet-5-5',cloud:true,link:'https://console.anthropic.com/settings/keys'},
+  openai:{type:'openai',url:'https://api.openai.com/v1',model:'',cloud:true,link:'https://platform.openai.com/api-keys'},
+  gemini:{type:'gemini',url:'https://generativelanguage.googleapis.com',model:'',cloud:true,link:'https://aistudio.google.com/apikey'},
+  openrouter:{type:'openai',url:'https://openrouter.ai/api/v1',model:'',cloud:true,link:'https://openrouter.ai/keys'},
+  llama:{type:'openai',url:'http://localhost:8080/v1',model:'',cloud:false,cors:true},
+  ollama:{type:'openai',url:'http://localhost:11434/v1',model:'',cloud:false,cors:true,ollama:true},
+  lmstudio:{type:'openai',url:'http://localhost:1234/v1',model:'',cloud:false,cors:true},
+  proxy:{type:'openai',url:'/v1',model:'',cloud:false},
+  custom:{type:'openai',url:'',model:'',cloud:false,custom:true}
+};
+const sess={getItem:k=>{try{return sessionStorage.getItem(k)}catch{return mem['s'+k]??null}},setItem:(k,v)=>{try{sessionStorage.setItem(k,v)}catch{mem['s'+k]=v}}};
+let L=JSON.parse(LS.getItem('llm')||'{}');
+if(!PRESETS[L.preset])L={preset:'none'};
+const aiOn=()=>L.preset!=='none';
+const cur=()=>({...PRESETS[L.preset],url:($('#aurl').value||'').trim().replace(/\/$/,''),key:$('#akeyLLM').value.trim(),model:$('#amodel').value.trim()});
+function saveLLM(){
+  L.url=$('#aurl').value;L.model=$('#amodel').value;L.keep=$('#akeep').checked;
+  LS.setItem('llm',JSON.stringify(L));
+  const k=$('#akeyLLM').value;
+  if(L.keep){LS.setItem('llmkey_'+L.preset,k);sess.setItem('llmkey_'+L.preset,'');}
+  else{LS.setItem('llmkey_'+L.preset,'');sess.setItem('llmkey_'+L.preset,k);}
+}
+function showPreset(first){
+  const P=PRESETS[L.preset];
+  $('#preset').value=L.preset;
+  $('#aurl').value=first&&L.url&&L.preset===JSON.parse(LS.getItem('llm')||'{}').preset?L.url:P.url;
+  $('#amodel').value=first&&L.model?L.model:P.model;
+  $('#akeep').checked=!!L.keep;
+  $('#akeyLLM').value=LS.getItem('llmkey_'+L.preset)||sess.getItem('llmkey_'+L.preset)||'';
+  $('#akeyLLM').style.display=(PRESETS[L.preset].cloud||PRESETS[L.preset].custom)?'':'none';
+  $('#mlist').innerHTML='';$('#astat').textContent='';
+  $('#aiFields').style.display=P.none?'none':'';
+  $('#anote').innerHTML=P.none?'Yapay zeka kapalı. Arama, kaynaklar, atıf ve kaynakça yapay zeka olmadan da çalışır; yapay zeka daha isabetli kaynak önerisi, PDF soru-cevap ve şablon kuralı okuma için gerekir.':P.custom?'OpenAI uyumlu herhangi bir uç nokta (…/v1). Adres internetteyse metnin o sunucuya gönderileceğini unutma.':P.cloud
+    ?`⚠ Bu seçenekte PDF metni ve soruların <b>seçtiğin şirketin sunucularına gönderilir</b>. Gizli/yayımlanmamış metinler için yerel modeli tercih et. API anahtarın yalnızca bu tarayıcıda durur ve sadece bu sağlayıcıya gönderilir.${P.link?` <a href="${P.link}" target="_blank" rel="noopener">Anahtar al</a>`:''}`
+    :`Her şey kendi bilgisayarında kalır.${P.cors?(P.ollama?' Ollama için tarayıcı erişimine izin ver: <code>OLLAMA_ORIGINS=* ollama serve</code>':' Sunucu CORS izni vermiyorsa bu klasördeki <code>python3 serve.py</code> ile aç ve “serve.py üzerinden” seçeneğini kullan.'):' Bu seçenek yalnızca <code>python3 serve.py</code> ile açılan <b>http://localhost:8765</b> adresinde çalışır.'}`;
+}
+function refreshAI(){
+  $('#suggAI').checked=aiOn();
+  const h=$('#askHint');
+  if(aiOn()){h.style.display='none';h.innerHTML='';}
+  else{h.style.display='';h.innerHTML='<div class="warnbox">PDF\'e soru sormak için bir yapay zeka gerekir (kendi bilgisayarında çalışan ücretsiz bir model de olabilir).<div class="row"><button class="b g s" onclick="goto(\'settings\')">Ayarlar → Yapay zeka</button></div></div>';}
+}
+$('#preset').onchange=e=>{saveLLM();L={...L,preset:e.target.value,url:'',model:''};showPreset(false);saveLLM();refreshAI();};
+['aurl','amodel','akeyLLM','akeep'].forEach(id=>$('#'+id).onchange=saveLLM);
+showPreset(true);refreshAI();
+
+async function sse(resp,onData){
+  const rd=resp.body.getReader(),dec=new TextDecoder();let buf='';
+  for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+    const lines=buf.split('\n');buf=lines.pop();
+    for(const l of lines){if(!l.startsWith('data:'))continue;const d=l.slice(5).trim();if(!d||d==='[DONE]')continue;try{onData(JSON.parse(d));}catch{}}}
+}
+async function httpErr(r){let t='';try{t=(await r.text()).slice(0,300);}catch{}return new Error('HTTP '+r.status+(t?': '+t:''));}
+/* Tek giriş noktası: tüm sağlayıcılar için aynı arayüz. onToken(metin), onThink() isteğe bağlı. */
+async function llm({system,user,maxTokens=4096,temperature=0.2,onToken,onThink}){
+  if(!aiOn())throw new Error('Yapay zeka kapalı. Ayarlar sekmesinden bir yapay zeka seçebilirsin.');
+  const c=cur();if(!c.url)throw new Error('adres boş');
+  if(c.cloud&&!c.key)throw new Error('API anahtarı gerekli');
+  let out='';const emit=t=>{if(t){out+=t;onToken&&onToken(out);}};
+  if(c.type==='anthropic'){
+    const r=await fetch(c.url+'/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:c.model,max_tokens:maxTokens,temperature,stream:true,system,messages:[{role:'user',content:user}]})});
+    if(!r.ok)throw await httpErr(r);
+    await sse(r,j=>{if(j.type==='content_block_delta'){if(j.delta.type==='text_delta')emit(j.delta.text);else if(onThink)onThink();}});
+  }else if(c.type==='gemini'){
+    if(!c.model)throw new Error('model adı gerekli');
+    const r=await fetch(`${c.url}/v1beta/models/${encodeURIComponent(c.model)}:streamGenerateContent?alt=sse`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':c.key},
+      body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text:user}]}],generationConfig:{temperature,maxOutputTokens:maxTokens}})});
+    if(!r.ok)throw await httpErr(r);
+    await sse(r,j=>{(j.candidates?.[0]?.content?.parts||[]).forEach(p=>{if(p.thought)onThink&&onThink();else emit(p.text);});});
+  }else{
+    const h={'content-type':'application/json'};if(c.key)h.authorization='Bearer '+c.key;
+    const r=await fetch(c.url+'/chat/completions',{method:'POST',headers:h,body:JSON.stringify({model:c.model||'local',stream:true,temperature,max_tokens:maxTokens,messages:[{role:'system',content:system},{role:'user',content:user}]})});
+    if(!r.ok)throw await httpErr(r);
+    await sse(r,j=>{const d=j.choices?.[0]?.delta||{};if(d.reasoning_content||d.reasoning)onThink&&onThink();if(d.content)emit(d.content);});
+  }
+  return out;
+}
+$('#alist').onclick=async()=>{
+  const c=cur();$('#astat').textContent='Listeleniyor…';
+  try{let ids=[];
+    if(c.type==='anthropic'){const r=await fetch(c.url+'/v1/models?limit=100',{headers:{'x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}});if(!r.ok)throw await httpErr(r);ids=(await r.json()).data.map(x=>x.id);}
+    else if(c.type==='gemini'){const r=await fetch(c.url+'/v1beta/models?pageSize=100',{headers:{'x-goog-api-key':c.key}});if(!r.ok)throw await httpErr(r);ids=(await r.json()).models.filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''));}
+    else{const r=await fetch(c.url+'/models',{headers:c.key?{authorization:'Bearer '+c.key}:{}});if(!r.ok)throw await httpErr(r);const j=await r.json();ids=(j.data||j.models||[]).map(x=>x.id||x.name);}
+    $('#mlist').innerHTML=ids.map(i=>`<option value="${esc(i)}">`).join('');
+    if(ids.length&&!$('#amodel').value){$('#amodel').value=ids[0];saveLLM();}
+    $('#astat').textContent=`✔ ${ids.length} model bulundu (model kutusuna tıklayıp seç)`;
+  }catch(e){$('#astat').textContent='✖ '+e.message;}
+};
+$('#atest').onclick=async()=>{
+  $('#astat').textContent='Deneniyor…';
+  try{const t=await llm({system:'Kısa yanıt ver.',user:'Sadece "tamam" yaz.',maxTokens:300,temperature:0});$('#astat').textContent='✔ Çalışıyor: '+t.trim().slice(0,40);}
+  catch(e){$('#astat').textContent='✖ '+e.message+(PRESETS[L.preset].cors?' — sunucu açık mı, CORS izni var mı?':'');}
+};
+
+async function loadPdfjs(){
+  if(window.pdfjsLib)return;
+  await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';s.integrity='sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e';s.crossOrigin='anonymous';s.onload=ok;s.onerror=no;document.head.appendChild(s);});
+  /* işçi dosyası da doğrulanarak (SRI) indirilir, sonra yerel blob olarak çalıştırılır */
+  const wr=await fetch('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',{integrity:'sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2'});
+  if(!wr.ok)throw new Error('pdf.js işçisi yüklenemedi');
+  pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(await wr.blob());
+}
+let pdfText='';
+$('#pdf').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;$('#pinfo').textContent='Okunuyor…';
+  try{await loadPdfjs();const d=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t='';
+    for(let i=1;i<=d.numPages;i++){const c=await(await d.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(' ')+'\n\n';}
+    pdfText=t;$('#pinfo').textContent=`${f.name}: ${d.numPages} sayfa, ${t.length.toLocaleString('tr')} karakter (metin tarayıcıda çıkarılır)`;
+  }catch{$('#pinfo').textContent='PDF okunamadı (pdf.js için internet gerekir).';}
+};
+function pickContext(q,max=12000){
+  if(pdfText.length<=max)return pdfText;
+  const words=q.toLowerCase().split(/\W+/).filter(w=>w.length>3);
+  const paras=pdfText.match(/[^]{1,1200}/g)||[];
+  const sc=paras.map((p,i)=>({i,s:words.reduce((a,w)=>a+(p.toLowerCase().includes(w)?1:0),0)})).sort((a,b)=>b.s-a.s).slice(0,Math.floor(max/1200)).sort((a,b)=>a.i-b.i);
+  return sc.map(x=>paras[x.i]).join('\n…\n');
+}
+$('#askBtn').onclick=async()=>{
+  const q=$('#qq').value.trim();if(!q)return;
+  if(!aiOn()){toast('Önce Ayarlar → Yapay zeka bölümünden bir model seç.',{label:'Ayarlar',fn:()=>goto('settings')});return;}
+  const abs=lib.find(x=>x.id===$('#useAbs').value);
+  const ctx=pdfText?pickContext(q):(abs?abs.abs:'');
+  if(!ctx){$('#ans').textContent='Önce bir PDF seç ya da bir kaynağın özetini seç.';return;}
+  $('#ans').textContent='';$('#askBtn').disabled=true;
+  try{await llm({system:'Yalnızca verilen makale metnine dayanarak Türkçe yanıtla. Cevap metinde yoksa bunu açıkça söyle.',user:'Makale metni:\n'+ctx+'\n\nSoru: '+q,
+    onThink:()=>{if(!$('#ans').textContent)$('#ans').textContent='💭 Model düşünüyor…';},onToken:t=>{$('#ans').textContent=t;}});
+  }catch(e){$('#ans').textContent='Model hatası: '+e.message;}
+  $('#askBtn').disabled=false;
+};
+
+/* ---------- yazarken kaynak öner (gerçek veri tabanından: OpenAlex) ---------- */
+const STOPW=new Set(`the a an of on in for and to with at by from is are was were be been this that these those it its as or not we our can which has have had using used use based also than then into over between their there such more most other new one two via
+ve bir bu şu için ile gibi daha çok en da de ki mi mı mu mü olan olarak ise ama fakat veya yani her hem kadar sonra önce üzerine üzerinde ancak bunun bunlar şekilde içinde arasında göre tarafından`.split(/\s+/));
+function textUnderCursor(t){
+  const v=t.value,a=t.selectionStart,b=t.selectionEnd;
+  let s,at;
+  if(a!==b){s=v.slice(a,b);at=b;}                         /* seçili metin: sonuna atıf */
+  else{                                                    /* imleç: bulunduğu cümle, atıf cümle sonuna (noktadan önce) */
+    const ls=v.lastIndexOf('\n',a-1)+1;let le=v.indexOf('\n',a);if(le<0)le=v.length;
+    const line=v.slice(ls,le),rel=a-ls,re=/[.!?](?=\s|$)/g;let st=0,en=line.length,m;
+    while((m=re.exec(line))){if(m.index<rel)st=m.index+1;else{en=m.index;break;}}
+    s=line.slice(st,en);at=ls+en;
+    if(s.replace(/\{\{[^}\n]+\}\}/g,'').trim().length<25){s=line;at=le;}
+  }
+  return{text:s.replace(/\{\{[^}\n]+\}\}/g,' ').replace(/\\eqref\{[^}]*\}/g,' ').replace(/\$\$[^]*?\$\$|\$[^$\n]+\$/g,' ').replace(/\s+/g,' ').trim(),at};
+}
+function keywordQuery(text,n=6){
+  const f={};
+  for(const w of text.toLowerCase().match(/[\p{L}][\p{L}-]{3,}/gu)||[])if(!STOPW.has(w))f[w]=(f[w]||0)+1;
+  return Object.entries(f).sort((x,y)=>y[1]-x[1]||y[0].length-x[0].length).slice(0,n).map(x=>x[0]).join(' ');
+}
+async function makeQueries(text,useAI){
+  if(useAI){
+    try{
+      const c=await llm({system:'Yalnızca istenen JSON dizisini döndür.',maxTokens:4000,temperature:0,
+        user:'Aşağıdaki akademik metin parçasını destekleyecek makaleleri OpenAlex\'te bulmak için 3 kısa İngilizce arama sorgusu yaz (her biri 2-5 kelime, bilimsel terimler, tam cümle değil). Yalnızca JSON dizisi döndür: ["...","...","..."].\n\nMetin:\n'+text.slice(0,1500)});
+      const m=c.match(/\[[^]*\]/);const q=JSON.parse(m[0]).map(x=>String(x).trim()).filter(Boolean).slice(0,3);
+      if(q.length)return{queries:q,mode:'ai'};
+    }catch(e){return{queries:[keywordQuery(text)],mode:'kw',why:e.message};}
+  }
+  return{queries:[keywordQuery(text)],mode:'kw'};
+}
+const oaCache=new Map();
+async function oaSearchN(q,n=8){
+  const u=`https://api.openalex.org/works?search=${encodeURIComponent(q)}&filter=has_abstract:true&per-page=${n}${key()}`;
+  if(oaCache.has(u))return oaCache.get(u);
+  const r=await oaFetch(u);const res=(await r.json()).results.map(norm);
+  oaCache.set(u,res);return res;
+}
+function mergeResults(lists,max=6){
+  const seen=new Set(),out=[];
+  for(let i=0;out.length<max;i++){let any=false;
+    for(const l of lists){if(i<l.length){any=true;const w=l[i];if(!seen.has(w.id)){seen.add(w.id);out.push(w);if(out.length>=max)break;}}}
+    if(!any)break;}
+  return out;
+}
+let sugg=[],suggAt=0,suggUsed=new Set();
+function suggCard(w){
+  const inLib=lib.some(x=>x.id===w.id);
+  return`<div class="card" style="margin-bottom:8px"><h3 style="font-size:14px">${esc(w.title)}</h3>
+  <div class="meta">${esc(w.authors.slice(0,3).join(', '))}${w.authors.length>3?' vd.':''} · ${esc(w.year)} · <i>${esc(w.journal)}</i> · ${w.cited} atıf</div>
+  <div class="abs" style="font-size:12.5px">${esc(w.abs.slice(0,260))}${w.abs.length>260?'…':''}</div>
+  <div class="row">${w.oa&&w.oaUrl?`<a href="${esc(w.oaUrl)}" target="_blank" rel="noopener">metin</a>`:(w.url?`<a href="${esc(w.url)}" target="_blank" rel="noopener">sayfa</a>`:'')}<span class="sp"></span>
+  ${suggUsed.has(w.id)?'<button class="b g s" disabled>✓ Eklendi</button>':`<button class="b s" onclick="useSugg('${w.id}')">${inLib?'Atıf koy':'Ekle ve atıf koy'}</button>`}</div></div>`;
+}
+window.useSugg=id=>{
+  const w0=sugg.find(x=>x.id===id);if(!w0||suggUsed.has(id))return;
+  let w=lib.find(x=>x.id===id);if(!w){lib.push(w0);w=w0;save();}
+  if(isCustom()){addToCol(w,activeCol);save();}
+  ensureKeys();const k=w.key||w.id;
+  const t=$('#doc'),pos=Math.min(suggAt,t.value.length);
+  const tok=citTok(t.value,pos,k);
+  t.value=t.value.slice(0,pos)+tok+t.value.slice(pos);
+  t.focus();t.selectionStart=t.selectionEnd=pos+tok.length;suggAt=t.selectionEnd;suggUsed.add(id);
+  t.oninput({target:t});render();$('#suggList').innerHTML=sugg.map(suggCard).join('');
+  toast('Atıf eklendi ✓ Kaynak, Kaynaklarım\'a da kaydedildi.');
+};
+async function suggest(){
+  const {text,at}=textUnderCursor($('#doc'));suggAt=at;
+  const st=$('#suggStat'),list=$('#suggList');$('#suggCard').style.display='block';
+  if(text.length<25){st.textContent='Önce bir cümle yaz ya da seç (en az birkaç kelime).';list.innerHTML='';return;}
+  $('#suggBtn').disabled=true;list.innerHTML='';suggUsed=new Set();
+  st.textContent=$('#suggAI').checked?'Arama terimleri üretiliyor…':'Aranıyor…';
+  try{
+    const {queries,mode,why}=await makeQueries(text,$('#suggAI').checked);
+    st.textContent='Aranıyor: '+queries.map(q=>'“'+q+'”').join(' · ');
+    let oaErr=null;
+    const lists=await Promise.all(queries.map(q=>oaSearchN(q).catch(e=>{oaErr=e;return[];})));
+    sugg=mergeResults(lists);
+    st.innerHTML=`Aranan: ${queries.map(q=>'<code>'+esc(q)+'</code>').join(' ')}${mode==='kw'&&aiOn()?` <span style="color:#b54708">(yapay zeka kullanılamadı, anahtar kelimeler kullanıldı${why?': '+esc(why):''})</span>`:(!aiOn()?` <span class="note">· Daha isabetli öneri için Ayarlar'dan bir yapay zeka seçebilirsin.</span>`:'')}`;
+    list.innerHTML=sugg.length?sugg.map(suggCard).join(''):oaErr?oaBox(oaErr):'<div class="empty">Sonuç bulunamadı. Cümleyi İngilizce terimlerle ya da farklı biçimde deneyebilirsin.</div>';
+  }catch(e){st.textContent='Arama başarısız: '+e.message;}
+  $('#suggBtn').disabled=false;
+}
+$('#suggBtn').onclick=suggest;
+
+/* ---------- şablon ---------- */
+const TPL0={font:'Times New Roman',size:'12',lh:'1.5',indent:'1.25',mt:'3',mb:'3',ml:'3.5',mr:'2.5',just:true,pno:true,tp:false,uni:'',inst:'',ttl:'',kind:'',auth:'',adv:'',year:''};
+let tpl=Object.assign({},TPL0,JSON.parse(LS.getItem('tpl')||'{}'));
+document.querySelectorAll('#tpl [data-k]').forEach(el=>{
+  const k=el.dataset.k;if(el.type==='checkbox')el.checked=!!tpl[k];else el.value=tpl[k];
+  el.onchange=()=>{tpl[k]=el.type==='checkbox'?el.checked:el.value;LS.setItem('tpl',JSON.stringify(tpl));applyTpl();};
+});
+const tcss=(t,print)=>`font-family:'${t.font}',serif;font-size:${t.size}pt;line-height:${(parseFloat(String(t.lh).replace(',','.'))||1.5)*1.15};${t.just?'text-align:justify;':''}`;
+function applyTpl(){const pv=$('#prev');pv.style.cssText=tcss(tpl);}
+function pdfOut(){
+  const t=tpl,body=renderPrev($('#doc').value);
+  const cover=t.tp?`<div class="cover"><div>${esc(t.uni)}<br>${esc(t.inst)}</div><h1>${esc(t.ttl)}</h1><div>${esc(t.kind)}</div><div><b>${esc(t.auth)}</b><br>Danışman: ${esc(t.adv)}</div><div>${esc(t.year)}</div></div>`:'';
+  const w=window.open('','_blank');if(!w){toast('Açılır pencere engellendi. Bu site için izin ver.');return;}
+  w.document.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>${esc(t.ttl||'Belge')}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <style>@page{size:A4;margin:${t.mt}cm ${t.mr}cm ${t.mb}cm ${t.ml}cm;${t.pno?'@bottom-center{content:counter(page)}':''}}
+  body{margin:0;${tcss(t)}}
+  p,div{orphans:3;widows:3}
+  .cover{height:24cm;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;page-break-after:always;line-height:1.5}
+  .cover h1{font-size:1.4em;margin:0}
+  .eq{display:flex;align-items:center;margin:.6em 0;text-indent:0}.eqc{flex:1}.eqc .katex-display{margin:0}.eqn{min-width:3em;text-align:right}
+  .refs{margin-top:1.5em}.refs p{margin:0 0 .5em;padding-left:1.25cm;text-indent:-1.25cm}a{color:inherit;text-decoration:none}</style></head>
+  <body>${cover}<div>${body.replace(/<br>/g,'<br>')}</div></body></html>`);
+  w.document.close();setTimeout(()=>w.print(),900);
+}
+$('#pdfBtn').onclick=pdfOut;
+applyTpl();
+
+/* ---------- şablon dosyasını oku ---------- */
+const loadScript=(src,sri)=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;if(sri){e.integrity=sri;e.crossOrigin='anonymous';}e.onload=ok;e.onerror=no;document.head.appendChild(e);});
+const r2=x=>Math.round(x*100)/100;
+const FONTMAP=[[/times|mathptmx|newtx|tgtermes/i,'Times New Roman'],[/arial|helvet|swiss|tgheros/i,'Arial'],[/calibri|carlito/i,'Calibri'],[/georgia/i,'Georgia']];
+const mapFont=n=>{for(const [re,v] of FONTMAP)if(re.test(n))return v;return null;};
+
+async function readDocx(f){
+  if(!window.JSZip)await loadScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js','sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG');
+  const z=await JSZip.loadAsync(await f.arrayBuffer());
+  const rd=async n=>z.file(n)?await z.file(n).async('string'):'';
+  const doc=await rd('word/document.xml'),sty=await rd('word/styles.xml'),theme=await rd('word/theme/theme1.xml');
+  const F={};
+  const pm=[...doc.matchAll(/<w:pgMar[^>]*>/g)].pop()?.[0];
+  if(pm){const g=n=>{const m=pm.match(new RegExp('w:'+n+'="(\\d+)"'));return m?r2(+m[1]/567):null};
+    F.mt=g('top');F.mb=g('bottom');F.ml=g('left');F.mr=g('right');}
+  const normal=(sty.match(/<w:style [^>]*w:styleId="Normal"[^>]*>[^]*?<\/w:style>/)||[''])[0];
+  const defs=(sty.match(/<w:docDefaults>[^]*?<\/w:docDefaults>/)||[''])[0];
+  const pick=re=>(normal.match(re)||defs.match(re)||[])[1];
+  let font=pick(/w:rFonts[^>]*w:ascii="([^"]+)"/);
+  if(!font){const th=pick(/w:rFonts[^>]*w:asciiTheme="(major|minor)/);
+    if(th){const m=theme.match(new RegExp('<a:'+th+'Font>\\s*<a:latin typeface="([^"]+)"'));font=m&&m[1];}}
+  if(font)F.fontRaw=font;
+  const sz=pick(/<w:sz w:val="(\d+)"/);if(sz)F.size=+sz/2;
+  const ln=normal.match(/<w:spacing[^>]*w:line="(\d+)"[^>]*>/)||defs.match(/<w:spacing[^>]*w:line="(\d+)"[^>]*>/);
+  if(ln&&!/lineRule="(exact|atLeast)"/.test(ln[0]))F.lh=r2(+ln[1]/240);
+  const np=(doc.match(/<w:p[ >]/g)||[]).length,nb=(doc.match(/<w:jc w:val="both"/g)||[]).length;
+  if(np>5)F.just=nb/np>0.3;
+  let pno=false;for(const n of Object.keys(z.files))if(/word\/(footer|header)\d*\.xml/.test(n)&&/PAGE/.test(await rd(n)))pno=true;
+  F.pno=pno;
+  const text=doc.replace(/<\/w:p>/g,'\n').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
+  return{F,text};
+}
+async function readTex(f){
+  const t=await f.text(),F={};
+  const dc=t.match(/\\documentclass\[([^\]]*)\]/);if(dc){const m=dc[1].match(/(\d+)pt/);if(m)F.size=+m[1];}
+  for(const g of t.matchAll(/\\usepackage\[([^\]]*)\]\{geometry\}|\\geometry\{([^}]*)\}/g)){
+    const o=(g[1]||g[2]).replace(/\s/g,'');
+    const cm=v=>{const m=v.match(/^([\d.]+)(cm|mm|in|pt)?$/);if(!m)return null;const u={cm:1,mm:.1,in:2.54,pt:2.54/72.27}[m[2]||'cm'];return r2(+m[1]*u);};
+    for(const kv of o.split(',')){const [k,v]=kv.split('=');const c=v&&cm(v);if(c==null)continue;
+      if(k==='margin'||k==='left'||k==='inner')F.ml=c;if(k==='margin'||k==='right'||k==='outer')F.mr=c;
+      if(k==='margin'||k==='top')F.mt=c;if(k==='margin'||k==='bottom')F.mb=c;
+      if(k==='margin'){F.ml=F.mr=F.mt=F.mb=c;}}
+    if(/hmargin=([\d.]+)/.test(o)){const c=cm(o.match(/hmargin=([^,]+)/)[1]);if(c){F.ml=F.mr=c;}}
+    if(/vmargin=/.test(o)){const c=cm(o.match(/vmargin=([^,]+)/)[1]);if(c){F.mt=F.mb=c;}}}
+  const ls=t.match(/\\linespread\{([\d.]+)\}/);if(ls)F.lh=Math.round(+ls[1]*1.2*20)/20;
+  if(/\\onehalfspacing/.test(t))F.lh=1.5;if(/\\doublespacing/.test(t))F.lh=2;if(/\\singlespacing/.test(t))F.lh=1;
+  const sp=t.match(/\\setstretch\{([\d.]+)\}/);if(sp)F.lh=+sp[1];
+  for(const m of t.matchAll(/\\usepackage(?:\[[^\]]*\])?\{([^}]+)\}/g)){const f2=mapFont(m[1]);if(f2){F.fontRaw=f2;break;}}
+  if(/\\pagestyle\{(empty)\}/.test(t))F.pno=false;else if(/\\documentclass/.test(t))F.pno=true;
+  return{F,text:t.replace(/%.*$/gm,'')};
+}
+async function readPdf(f){
+  await loadPdfjs();
+  const d=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+  let text='';const L=[],R=[],T=[],B=[],gaps=[],sizes={};let W=0,H=0;
+  for(let i=1;i<=d.numPages;i++){
+    const pg=await d.getPage(i),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent();
+    text+=tc.items.map(x=>x.str+(x.hasEOL?'\n':'')).join(' ')+'\n\n';
+    if(i<2||i>8)continue;
+    W=vp.width;H=vp.height;
+    const its=tc.items.filter(x=>x.str.trim()&&!/^\d+$/.test(x.str.trim()));
+    if(its.length<8)continue;
+    const fs=x=>Math.hypot(x.transform[0],x.transform[1])||x.height;
+    L.push(Math.min(...its.map(x=>x.transform[4])));
+    R.push(W-Math.max(...its.map(x=>x.transform[4]+x.width)));
+    T.push(H-Math.max(...its.map(x=>x.transform[5]+fs(x))));
+    B.push(Math.min(...its.map(x=>x.transform[5])));
+    its.forEach(x=>{const k=Math.round(fs(x)*2)/2;sizes[k]=(sizes[k]||0)+x.str.length;});
+    const ys=[...new Set(its.map(x=>Math.round(x.transform[5]*2)/2))].sort((a,b)=>b-a);
+    for(let j=1;j<ys.length;j++){const g=ys[j-1]-ys[j];if(g>6&&g<40)gaps.push(g);}
+  }
+  const med=a=>{a=a.slice().sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:null;};
+  const cm=pt=>pt==null?null:r2(pt/72*2.54);
+  const F={};
+  if(L.length){F.ml=cm(med(L));F.mr=cm(med(R));F.mt=cm(med(T));F.mb=cm(Math.min(...B));}
+  const sz=Object.entries(sizes).sort((a,b)=>b[1]-a[1])[0];
+  if(sz){F.size=+sz[0];const g=med(gaps);if(g){let v=g/F.size/1.15;const sn=[1,1.5,2].find(x=>Math.abs(x-v)<0.25);F.lh=sn??Math.round(v*20)/20;}}
+  F.pageNote=W?`sayfa ${r2(W/72*2.54)}×${r2(H/72*2.54)} cm`:'';
+  return{F,text,pages:d.numPages};
+}
+async function askModel(F,text){
+  const prompt=`Aşağıda bir enstitü/dergi yazım kılavuzu veya şablonundan çıkarılmış metin ve dosyadan ölçülen değerler var.
+Metinde AÇIKÇA yazan biçim kurallarını JSON olarak ver. Yalnızca JSON döndür, başka metin yazma. Alanlar (bilinmeyenleri hiç yazma):
+{"font":"Times New Roman|Arial|Calibri|Georgia","size":sayı(punto),"lh":sayı(satır aralığı, örn 1.5),"mt":cm,"mb":cm,"ml":cm,"mr":cm,"just":true/false,"pno":true/false,"cite":"apa|isnad|mla|chicago|harvard|ieee","notes":["diğer önemli kurallar, kısa Türkçe maddeler (başlık biçimi, sayfa sınırı, özet uzunluğu, kaynakça kuralı vb.)"]}
+Metinde olmayan bir değeri UYDURMA.
+
+Ölçülen değerler: ${JSON.stringify(F)}
+
+Metin:
+${text.slice(0,14000)}`;
+  const c=await llm({system:'Yalnızca istenen JSON nesnesini döndür.',user:prompt,maxTokens:8000,temperature:0});
+  const m=c.match(/\{[^]*\}/);if(!m)throw new Error('model JSON döndürmedi');
+  return JSON.parse(m[0]);
+}
+$('#tfile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;const out=$('#tres');out.textContent='Dosya okunuyor…';
+  let res;
+  try{const n=f.name.toLowerCase();
+    res=n.endsWith('.docx')?await readDocx(f):n.endsWith('.pdf')?await readPdf(f):await readTex(f);
+  }catch(err){out.textContent='Dosya okunamadı: '+err.message+(/pdf|zip|script/i.test(err.message)||!window.pdfjsLib&&!window.JSZip?' (pdf.js/JSZip için internet gerekir)':'');return;}
+  const F=res.F,got={},src={};
+  if(F.fontRaw){const m=mapFont(F.fontRaw);got.font=m||'Times New Roman';src.font=m?'ölçüldü ('+F.fontRaw+')':'tanınmadı: '+F.fontRaw+' (elle seç)';}
+  for(const k of ['size','lh','mt','mb','ml','mr','just','pno'])if(F[k]!=null&&!Number.isNaN(F[k])){got[k]=F[k];src[k]='ölçüldü';}
+  let notes=[],cite=null;
+  if($('#useLLM').checked&&!aiOn()&&res.text.trim().length>200)notes=['(Yazılı kuralları okumak için Ayarlar → Yapay zeka bölümünden bir model seç; şimdilik yalnızca dosyadan ölçülen değerler uygulandı.)'];
+  if($('#useLLM').checked&&aiOn()&&res.text.trim().length>200){
+    out.textContent='Yazılı kurallar yapay zeka ile okunuyor (bir dakika sürebilir)…';
+    try{const j=await askModel(F,res.text);
+      for(const k of ['font','size','lh','mt','mb','ml','mr','just','pno'])if(j[k]!=null&&got[k]==null){got[k]=j[k];src[k]='modelden (metin)';}
+      notes=Array.isArray(j.notes)?j.notes:[];
+      if(['apa','isnad','mla','chicago','harvard','ieee'].includes(j.cite))cite=j.cite;
+    }catch(err){notes=['(Model kullanılamadı: '+err.message+'. Yalnızca ölçülen değerler uygulandı.)'];}
+  }
+  Object.entries(got).forEach(([k,v])=>{tpl[k]=v;const el=document.querySelector(`#tpl [data-k=${k}]`);if(el){if(el.type==='checkbox')el.checked=!!v;else el.value=v;}});
+  LS.setItem('tpl',JSON.stringify(tpl));applyTpl();
+  if(cite){style=cite;$('#style').value=cite;LS.setItem('style',cite);render();}
+  const lab={font:'Yazı tipi',size:'Punto',lh:'Satır aralığı',mt:'Üst boşluk',mb:'Alt boşluk',ml:'Sol boşluk',mr:'Sağ boşluk',just:'İki yana yasla',pno:'Sayfa numarası'};
+  out.textContent=(Object.keys(got).length?'Forma yazıldı:\n'+Object.entries(got).map(([k,v])=>`• ${lab[k]}: ${v===true?'evet':v===false?'hayır':v} — ${src[k]}`).join('\n'):'Dosyadan otomatik bir değer çıkarılamadı.')
+   +(F.pageNote?'\n('+F.pageNote+')':'')+(cite?'\n• Önerilen atıf stili uygulandı: '+cite:'')
+   +(notes.length?'\n\nKılavuzdaki diğer kurallar (uygulanmadı, sen kontrol et):\n'+notes.map(x=>'– '+x).join('\n'):'')
+   +'\n\nDeğerleri aşağıdan kontrol et. Ölçüm ve yorum hata yapabilir.';
+};
+document.querySelectorAll('.chip[data-snip]').forEach(b=>b.onclick=()=>{
+  const t=$('#doc'),a=t.selectionStart,e=t.selectionEnd,x=b.dataset.snip;
+  t.value=t.value.slice(0,a)+x+t.value.slice(e);t.focus();t.selectionStart=t.selectionEnd=a+x.length;t.oninput({target:t});
+});
+document.querySelectorAll('.chip[data-q]').forEach(b=>b.onclick=()=>{$('#q').value=b.dataset.q;search(true);});
+$('#pdfBtn2').onclick=()=>pdfOut();
+if(LS.getItem('guide')==='1'||(LS.getItem('doc')||'').trim())$('#guide').style.display='none';
+$('#guideOk').onclick=()=>{LS.setItem('guide','1');$('#guide').style.display='none';};
+/* ---------- örnek proje (ilk kullanım için) ---------- */
+const SAMPLE_CSL=[
+ {id:'s1','citation-key':'lecun2015deep',type:'article-journal',title:'Deep learning','container-title':'Nature',volume:'521',issue:'7553',page:'436-444',DOI:'10.1038/nature14539',author:[{family:'LeCun',given:'Yann'},{family:'Bengio',given:'Yoshua'},{family:'Hinton',given:'Geoffrey'}],issued:{'date-parts':[[2015]]}},
+ {id:'s2','citation-key':'hochreiter1997long',type:'article-journal',title:'Long short-term memory','container-title':'Neural Computation',volume:'9',issue:'8',page:'1735-1780',DOI:'10.1162/neco.1997.9.8.1735',author:[{family:'Hochreiter',given:'Sepp'},{family:'Schmidhuber',given:'Jürgen'}],issued:{'date-parts':[[1997]]}},
+ {id:'s3','citation-key':'kuhn1962structure',type:'book',title:'The Structure of Scientific Revolutions',publisher:'University of Chicago Press','publisher-place':'Chicago',author:[{family:'Kuhn',given:'Thomas S.'}],issued:{'date-parts':[[1962]]}}];
+const SAMPLE_TEXT=`ÖRNEK PROJE (istediğini sil, kendi metnini yaz)
+
+Derin öğrenme yöntemleri birçok alanda geleneksel yaklaşımların önüne geçmiştir {{lecun2015deep}}. Bu başarının önemli bir bölümü, uzun süreli bağımlılıkları öğrenebilen yinelemeli ağ mimarilerine dayanır {{hochreiter1997long}}.
+
+Bilimsel ilerlemenin her zaman doğrusal olmadığı fikri ise bilim felsefesinde tartışılmıştır {{kuhn1962structure}}.
+
+Formüller LaTeX ile yazılır ve ayrı satırdakiler otomatik numaralanır:
+$$\\sigma(x)=\\frac{1}{1+e^{-x}} \\label{sig}$$
+Denklem \\eqref{sig} sigmoid etkinleştirme işlevini tanımlar. Satır içi formül örneği: $y=wx+b$.`;
+window.loadSample=()=>{
+  const r=importText('ornek.json',JSON.stringify(SAMPLE_CSL),()=>newCol('Örnek proje').id);
+  const d=$('#doc'),empty=!d.value.trim();
+  if(empty){d.value=SAMPLE_TEXT;LS.setItem('doc',d.value);}
+  save();render();goto('write');
+  toast(empty?'Örnek proje yüklendi ✓ Sağdaki önizlemede atıf ve kaynakçayı gör.':'Örnek kaynaklar eklendi (Örnek proje koleksiyonu). Mevcut metnine dokunulmadı.');
+};
+$('#sampleBtn').onclick=loadSample;
+
+/* ---------- yedek / indirme ---------- */
+const colNamesOf=w=>(w.cols||[]).map(colName).filter(Boolean);
+function projectObj(){return{app:'akademik-asistan',v:1,date:new Date().toISOString(),doc:$('#doc').value,style,tpl,
+  cols:cols.map(c=>c.name),lib:lib.map(w=>({...w,cols:undefined,colNames:colNamesOf(w)}))};}
+function showBk(){const d=LS.getItem('lastBackup');$('#bkInfo').textContent=d?'Son yedek: '+new Date(d).toLocaleString('tr'):'Henüz yedek almadın.';}
+function backupAll(){dl('akademik-asistan-yedek-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(projectObj(),null,1),'application/json');
+  LS.setItem('lastBackup',new Date().toISOString());showBk();toast('Yedek indirildi ✓');}
+function restoreProject(o){
+  if(!o||o.app!=='akademik-asistan'||!Array.isArray(o.lib))throw new Error('Bu dosya bir Akademik Asistan yedeği değil');
+  cols=[];(o.cols||[]).forEach(n=>newCol(n));
+  lib=o.lib.map(w=>{const nm=w.colNames||[];delete w.colNames;w.cols=[];nm.forEach(n=>addToCol(w,newCol(n).id));return w;});
+  activeCol='all';
+  $('#doc').value=o.doc||'';LS.setItem('doc',$('#doc').value);
+  if(o.style&&S[o.style]){style=o.style;$('#style').value=style;LS.setItem('style',style);}
+  if(o.tpl&&typeof o.tpl==='object'){tpl=Object.assign({},TPL0,o.tpl);LS.setItem('tpl',JSON.stringify(tpl));
+    document.querySelectorAll('#tpl [data-k]').forEach(el=>{const k=el.dataset.k;if(el.type==='checkbox')el.checked=!!tpl[k];else el.value=tpl[k]??'';});}
+  save();render();applyTpl();
+}
+$('#bkAll').onclick=backupAll;
+$('#bkLoad').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const o=JSON.parse(await f.text());
+    if(!o||o.app!=='akademik-asistan'||!Array.isArray(o.lib))throw new Error('Bu dosya bir Akademik Asistan yedeği değil');
+    if(!confirm(`Bu işlem şu anki metni, kaynakları ve koleksiyonları yedektekiyle DEĞİŞTİRİR (${o.lib.length} kaynak).\nDevam edilsin mi?`))return;
+    restoreProject(o);toast('Yedek geri yüklendi ✓ ('+o.lib.length+' kaynak)');
+  }catch(err){toast('Geri yüklenemedi: '+err.message);}};
+function htmlDoc(){const t=tpl;
+  return`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Metin</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"><style>@page{size:A4;margin:${t.mt}cm ${t.mr}cm ${t.mb}cm ${t.ml}cm}body{${tcss(t)}}.refs{margin-top:1.5em}.refs p{margin:0 0 .5em;padding-left:1.25cm;text-indent:-1.25cm}.eq{display:flex;align-items:center;margin:.6em 0}.eqc{flex:1}.eqn{min-width:3em;text-align:right}</style></head><body>${renderPrev($('#doc').value)}</body></html>`;}
+$('#dlSel').onchange=e=>{const v=e.target.value;e.target.value='';
+  if(v==='txt'){dl('metin.txt',$('#doc').value,'text/plain;charset=utf-8');toast('Ham metin indirildi ✓ (atıflar {{anahtar}} biçiminde kalır)');}
+  else if(v==='html'){dl('metin.html',htmlDoc(),'text/html;charset=utf-8');toast('Biçimli metin indirildi ✓ Formüller Word\'de görünmeyebilir; formül gerekiyorsa PDF\'i kullan.');}
+  else if(v==='all')backupAll();};
+showBk();
+$('#akey').value=LS.getItem('akey')||'';$('#akey').onchange=e=>LS.setItem('akey',e.target.value.trim());
+render();
+</script>
+</body>
+</html>

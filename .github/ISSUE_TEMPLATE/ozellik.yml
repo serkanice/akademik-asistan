@@ -1,0 +1,17 @@
+name: Özellik öner
+description: Eksik gördüğün ya da kolaylaştırılabilecek bir şey
+labels: ["öneri"]
+body:
+  - type: textarea
+    id: sorun
+    attributes:
+      label: Hangi derdini çözüyor? (önce sorunu anlat)
+    validations:
+      required: true
+  - type: textarea
+    id: fikir
+    attributes:
+      label: Aklındaki çözüm
+  - type: markdown
+    attributes:
+      value: Aynı öneriyi görürsen yeni konu açmak yerine 👍 ver; yol haritası bu oylara göre şekilleniyor.

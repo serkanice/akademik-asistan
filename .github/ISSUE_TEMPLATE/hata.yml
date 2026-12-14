@@ -1,0 +1,44 @@
+name: Hata bildir
+description: Bir şey beklediğin gibi çalışmadı
+labels: ["hata"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Teşekkürler! **Yayımlanmamış metin, kişisel veri veya API anahtarı yapıştırma.** Gerekirse kısa, uydurma bir örnek yaz.
+  - type: textarea
+    id: ne
+    attributes:
+      label: Ne oldu, ne bekliyordun?
+    validations:
+      required: true
+  - type: textarea
+    id: adim
+    attributes:
+      label: Nasıl tekrar edebilirim? (adım adım)
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: İşletim sistemi
+      options: [Windows, macOS, Linux, Diğer]
+    validations:
+      required: true
+  - type: dropdown
+    id: tarayici
+    attributes:
+      label: Tarayıcı
+      options: [Chrome / Edge / Brave, Firefox, Safari, Diğer]
+    validations:
+      required: true
+  - type: dropdown
+    id: kullanim
+    attributes:
+      label: Nasıl kullanıyorsun?
+      options: [GitHub Pages adresinden, İndirip serve.py ile, Dosyayı doğrudan açarak]
+  - type: textarea
+    id: konsol
+    attributes:
+      label: Varsa hata mesajı (tarayıcı konsolu: F12)
+      render: text

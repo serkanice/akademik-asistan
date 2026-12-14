@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Soru ve fikir (Tartışmalar)
+    url: https://github.com/serkanice/akademik-asistan/discussions
+    about: Hata değil de bir soru, fikir ya da deneyim paylaşımın varsa buraya yaz.

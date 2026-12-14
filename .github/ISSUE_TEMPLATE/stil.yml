@@ -1,0 +1,21 @@
+name: Atıf stili iste / düzelt
+description: Yeni bir atıf stili ya da mevcut bir stildeki yanlış
+labels: ["stil"]
+body:
+  - type: input
+    id: stil
+    attributes:
+      label: Hangi stil? (örn. İSNAD, Vancouver, derginin adı)
+    validations:
+      required: true
+  - type: textarea
+    id: kaynak
+    attributes:
+      label: Resmî kılavuz bağlantısı veya doğru biçime örnekler
+      description: Mümkünse bir makale, bir kitap ve bir tez için doğru kaynakça ve metin içi atıf örneği ver.
+    validations:
+      required: true
+  - type: textarea
+    id: yanlis
+    attributes:
+      label: (Düzeltme ise) Şu an nasıl çıkıyor?
