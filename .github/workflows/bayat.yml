@@ -1,0 +1,25 @@
+name: Bayat konuları kapat
+# "bilgi-bekleniyor" etiketli konular 14 gün sessiz kalırsa uyarılır, 7 gün sonra kapatılır (yeniden açılabilir).
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+permissions:
+  issues: write
+jobs:
+  bayat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@5bef64f19d7facfb25b37b414482c7164d639639 # v9
+        with:
+          only-labels: bilgi-bekleniyor
+          days-before-issue-stale: 14
+          days-before-issue-close: 7
+          days-before-pr-stale: -1
+          days-before-pr-close: -1
+          stale-issue-label: bayat
+          stale-issue-message: >
+            Bu konuda bir süredir bilgi gelmedi. 7 gün içinde yanıt gelmezse konu kapatılacak.
+            Bilgiyi eklersen (ya da konuyu düzenlersen) açık kalır.
+          close-issue-message: >
+            Bilgi gelmediği için konu kapatıldı. Hâlâ geçerliyse yeniden açabilir ya da yeni bir konu açabilirsin.

@@ -1,6 +1,9 @@
 # Sürüm notları / Changelog
 
 ## Yayınlanmamış
+- **Geri bildirim otomasyonu** (`docs/OTOMASYON.md`): konu açılınca sınıflama, eksik bilgi isteme, sır benzeri metni silme, benzer konu önerme; 14 gün sessiz kalan "bilgi bekleniyor" konuları kapatma; her pazartesi "Haftalık özet"; isteğe bağlı yapay zeka ön değerlendirmesi (anahtar yoksa kapalı). Kod değiştirmez.
+- **Hata düzeltmesi:** "Hata bildir" şablonu geçersiz YAML olduğu için GitHub'da görünmüyor olabilirdi; düzeltildi. Şablonda adı geçen etiketler (hata, öneri, şablon, stil) depoda yoktu; oluşturuldu.
+- Tüm GitHub Actions eylemleri tam SHA'ya sabitlendi.
 - **Geri al / ileri al:** Yaz ekranında **↶ Geri** ve **↷ İleri** düğmeleri; klavyede **Ctrl+Z** (geri), **Ctrl+Y** ya da **Ctrl+Shift+Z** (ileri), macOS'ta ⌘ ile. Atıf, formül ve Yunan harfi eklemeleri de tek adımda geri alınır.
 - **Yunan harfi seçici:** "Yunan harfleri" düğmesi artık panel açar; 26 küçük ve 10 büyük harften (varyantlar dahil) istediğini seç. Formülün dışındaysa `$\alpha$`, içindeyse `{\alpha}` olarak imlecin yerine eklenir; panel açık kalır, Esc ile kapanır.
 

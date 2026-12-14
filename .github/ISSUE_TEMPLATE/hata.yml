@@ -40,5 +40,5 @@ body:
   - type: textarea
     id: konsol
     attributes:
-      label: Varsa hata mesajı (tarayıcı konsolu: F12)
+      label: "Varsa hata mesajı (tarayıcı konsolu: F12)"
       render: text

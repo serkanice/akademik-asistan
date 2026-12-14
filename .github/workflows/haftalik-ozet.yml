@@ -1,0 +1,21 @@
+name: Haftalık özet
+# Her pazartesi açık hata ve önerileri (oy ve yaşa göre) tek bir "Haftalık özet" konusuna yorum olarak yazar.
+# GitHub mobil uygulamasında bu konuyu izlersen bildirim gelir.
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  ozet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        with:
+          script: |
+            await require('./.github/scripts/triage.cjs').runDigest({ github, context, core });

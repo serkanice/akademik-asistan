@@ -57,3 +57,6 @@ node tests/stiller.test.mjs   # tests (Node 18+ only)
 **Adding a citation style:** define the article format in `S` and books/chapters/theses/other in `ALT` in `index.html` (copy an existing style such as `apa`), add it to the `#style` select, run the tests, compare the new snapshot output against the **official guide**, then save it with `--update`. Put the guide link and 3-4 correct examples in the PR.
 
 **Principles:** no server and no analytics; new network requests must be justified in the PR and visible to users; never invent rule values; keep the first-run experience simple.
+
+## Geri bildirim otomasyonu
+Konular otomatik sınıflanır ve eksik bilgi istenir; ayrıntı ve telefondan izleme için [docs/OTOMASYON.md](docs/OTOMASYON.md).
